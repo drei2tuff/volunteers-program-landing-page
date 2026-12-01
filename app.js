@@ -337,14 +337,19 @@ const impactSlides = Array.from(document.querySelectorAll(".impact-slider__slide
 const impactCards = Array.from(document.querySelectorAll(".impact-slider__card"));
 const impactArrows = Array.from(document.querySelectorAll(".impact-slider__arrow"));
 const impactCursor = document.querySelector(".impact-slider__cursor");
+const impactSlider = document.querySelector(".impact-slider");
 const impactStatus = document.querySelector(".impact-slider__status");
 const impactCurrentCounter = document.querySelector(".why-volunteer__visual-index span");
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-let impactIndex = 3;
+const IMPACT_CARD_COUNT = 4;
+const IMPACT_AUTOPLAY_DELAY = 4000;
+let impactIndex = IMPACT_CARD_COUNT;
 let impactDragStart = null;
 let impactDragOffset = 0;
 let impactAnimating = false;
 let impactLoopIndex = null;
+let impactAutoplayTimer = null;
+let impactAutoplayPaused = false;
 let storyActive = false;
 let storyHasPlayed = false;
 let storyReady = false;
@@ -489,30 +494,30 @@ if (!reduceMotion) {
 }
 
 function getImpactOffset(index) {
-  const slide = impactSlides[index];
-  return impactViewport.clientWidth / 2 - slide.offsetLeft - slide.offsetWidth / 2;
+  return -impactSlides[index].offsetLeft;
 }
 
 function updateImpactStatus() {
-  const photoIndex = ((impactIndex - 3) % 3 + 3) % 3;
-  const description = impactSlides[photoIndex + 3].querySelector("img").alt;
-  impactCurrentCounter.textContent = `0${photoIndex + 1}`;
-  impactStatus.textContent = `Photo ${photoIndex + 1} of 3: ${description}`;
+  const cardIndex = ((impactIndex - IMPACT_CARD_COUNT) % IMPACT_CARD_COUNT + IMPACT_CARD_COUNT) % IMPACT_CARD_COUNT;
+  const caption = impactSlides[cardIndex + IMPACT_CARD_COUNT].querySelector("figcaption");
+  const description = caption ? caption.textContent.replace(/^\s*0\d\s*/, "").trim() : "";
+  impactCurrentCounter.textContent = `0${cardIndex + 1}`;
+  impactStatus.textContent = `Reason ${cardIndex + 1} of ${IMPACT_CARD_COUNT}: ${description}`;
 }
 
 function updateImpactCardStates(animate) {
   impactSlides.forEach((slide, index) => {
     const active = index === impactIndex;
-    const previous = index === impactIndex - 1;
-    const next = index === impactIndex + 1;
+    const next1 = index === impactIndex + 1;
+    const next2 = index === impactIndex + 2;
     const motion = {
-      scale: active ? 1 : .94,
-      rotationY: previous ? 5 : next ? -5 : 0,
+      scale: active ? 1 : next1 ? .96 : .92,
+      rotationY: active ? 0 : next1 ? -3 : next2 ? -5 : 0,
       duration: animate && !reduceMotion ? .48 : 0,
       ease: "power3.out",
       overwrite: "auto",
     };
-    if (storyReady) motion.opacity = active ? 1 : previous || next ? .76 : .45;
+    if (storyReady) motion.opacity = active ? 1 : next1 ? .65 : next2 ? .42 : .25;
 
     if (animate && !reduceMotion) gsap.to(slide, motion);
     else gsap.set(slide, motion);
@@ -533,18 +538,40 @@ function updateImpactSliderStatus() {
   updateImpactCardStates(true);
 }
 
-function moveImpactSlider(direction) {
+function stopImpactAutoplay() {
+  if (impactAutoplayTimer !== null) {
+    window.clearInterval(impactAutoplayTimer);
+    impactAutoplayTimer = null;
+  }
+}
+
+function startImpactAutoplay() {
+  if (reduceMotion || !storyActive || impactAutoplayPaused || document.hidden || impactAutoplayTimer !== null) return;
+  impactAutoplayTimer = window.setInterval(() => {
+    if (!impactAnimating && impactDragStart === null) {
+      moveImpactSlider(1, true);
+    }
+  }, IMPACT_AUTOPLAY_DELAY);
+}
+
+function resetImpactAutoplay() {
+  stopImpactAutoplay();
+  startImpactAutoplay();
+}
+
+function moveImpactSlider(direction, isAuto = false) {
   if (impactAnimating) return;
+  if (!isAuto) resetImpactAutoplay();
 
   // Duplicate slides at both ends allow a seamless GSAP loop reset after motion completes.
   let destination = impactIndex + direction;
   impactLoopIndex = null;
-  if (destination < 3) {
-    destination = 2;
-    impactLoopIndex = 5;
-  } else if (destination > 5) {
-    destination = 6;
-    impactLoopIndex = 3;
+  if (destination < IMPACT_CARD_COUNT) {
+    destination = IMPACT_CARD_COUNT - 1;
+    impactLoopIndex = IMPACT_CARD_COUNT * 2 - 1;
+  } else if (destination > IMPACT_CARD_COUNT * 2 - 1) {
+    destination = IMPACT_CARD_COUNT * 2;
+    impactLoopIndex = IMPACT_CARD_COUNT;
   }
 
   impactAnimating = true;
@@ -572,12 +599,14 @@ function moveImpactSlider(direction) {
 function enterStory() {
   if (storyActive) {
     ambientTween?.resume();
+    startImpactAutoplay();
     return;
   }
   storyActive = true;
   storySection.classList.add("is-active");
   if (storyHasPlayed) {
     ambientTween?.resume();
+    startImpactAutoplay();
     return;
   }
   storyHasPlayed = true;
@@ -606,6 +635,7 @@ function enterStory() {
     .add(() => {
       storyReady = true;
       updateImpactCardStates(true);
+      startImpactAutoplay();
     });
 
   // Keep the color field drifting only while the fixed story overlay is active.
@@ -623,6 +653,7 @@ function enterStory() {
 function leaveStory() {
   storyActive = false;
   ambientTween?.pause();
+  stopImpactAutoplay();
 }
 
 ScrollTrigger.create({
@@ -643,6 +674,7 @@ impactViewport.addEventListener("pointerdown", (event) => {
   impactDragOffset = 0;
   impactViewport.setPointerCapture(event.pointerId);
   impactViewport.classList.add("is-dragging");
+  stopImpactAutoplay();
   gsap.killTweensOf(impactTrack);
 });
 
@@ -673,8 +705,34 @@ function finishImpactDrag() {
   impactDragOffset = 0;
   impactViewport.classList.remove("is-dragging");
   if (Math.abs(distance) > 45) moveImpactSlider(distance < 0 ? 1 : -1);
-  else setImpactPosition(true);
+  else {
+    setImpactPosition(true);
+    resetImpactAutoplay();
+  }
 }
+
+impactSlider.addEventListener("pointerenter", () => {
+  impactAutoplayPaused = true;
+  stopImpactAutoplay();
+});
+impactSlider.addEventListener("pointerleave", () => {
+  impactAutoplayPaused = false;
+  startImpactAutoplay();
+});
+impactSlider.addEventListener("focusin", () => {
+  impactAutoplayPaused = true;
+  stopImpactAutoplay();
+});
+impactSlider.addEventListener("focusout", (event) => {
+  if (!impactSlider.contains(event.relatedTarget)) {
+    impactAutoplayPaused = false;
+    startImpactAutoplay();
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopImpactAutoplay();
+  else startImpactAutoplay();
+});
 
 impactViewport.addEventListener("pointerup", finishImpactDrag);
 impactViewport.addEventListener("pointercancel", finishImpactDrag);
@@ -691,23 +749,24 @@ impactViewport.addEventListener("keydown", (event) => {
 document.querySelector(".impact-slider__arrow--previous").addEventListener("click", () => moveImpactSlider(-1));
 document.querySelector(".impact-slider__arrow--next").addEventListener("click", () => moveImpactSlider(1));
 
-impactCards.forEach((card) => {
-  // Hover lifts each photo and adds a restrained Bayanihang-blue glow.
-  card.addEventListener("pointerenter", () => {
-    if (!reduceMotion) gsap.to(card, { scale: 1.035, boxShadow: "0 22px 46px rgba(0, 78, 201, .23)", duration: .32, ease: "power3.out", overwrite: "auto" });
-  });
-  card.addEventListener("pointerleave", () => {
-    gsap.to(card, { scale: 1, boxShadow: "0 14px 34px rgba(33, 55, 74, .13)", duration: reduceMotion ? 0 : .32, ease: "power3.out", overwrite: "auto" });
-  });
-});
+// impactCards.forEach((card) => {
+//   // Hover lifts each photo and adds a restrained Bayanihang-blue glow.
+//   // card.addEventListener("pointerenter", () => {
+//   //   if (!reduceMotion) gsap.to(card, { scale: 1.035, boxShadow: "0 22px 46px rgba(0, 78, 201, .23)", duration: .32, ease: "power3.out", overwrite: "auto" });
+//   // });
+//   card.addEventListener("pointerleave", () => {
+//     gsap.to(card, { scale: 1, boxShadow: "0 14px 34px rgba(33, 55, 74, .13)", duration: reduceMotion ? 0 : .32, ease: "power3.out", overwrite: "auto" });
+//   });
+// });
 
 impactArrows.forEach((arrow) => {
   // Arrow hover and focus states use GSAP so the slider has no competing CSS transitions.
   const setArrowState = (active) => {
     gsap.to(arrow, {
-      backgroundColor: active ? "#064a9b" : "rgba(255, 255, 255, .38)",
+      scale: active ? 1.06 : 1,
+      backgroundColor: active ? "#064a9b" : "rgba(255, 255, 255, .72)",
       color: active ? "#fff" : "#064a9b",
-      boxShadow: active ? "0 0 0 5px rgba(0, 78, 201, .13)" : "0 0 0 0 rgba(0, 78, 201, 0)",
+      boxShadow: active ? "0 8px 20px rgba(6, 74, 155, .24), 0 0 0 4px rgba(0, 78, 201, .12)" : "0 6px 16px rgba(6, 74, 155, .08)",
       duration: reduceMotion ? 0 : .2,
       overwrite: "auto",
     });
