@@ -357,6 +357,62 @@ let ambientTween;
 
 gsap.registerPlugin(ScrollTrigger);
 
+const howToSection = document.querySelector(".how-to");
+const howToGlow = howToSection?.querySelector(".section-glow--mint");
+const howToEyebrow = howToSection?.querySelector(".section-heading--green .eyebrow");
+const howToTitle = howToSection?.querySelector(".section-heading--green h2");
+const howToDescription = howToSection?.querySelector(".section-heading--green > p:last-child");
+const howToSteps = howToSection ? Array.from(howToSection.querySelectorAll(".step")) : [];
+const howToStepIcons = howToSection ? Array.from(howToSection.querySelectorAll(".step > img")) : [];
+const howToCta = howToSection?.querySelector(".how-to__inner > .button");
+
+let howToIntroPlayed = false;
+
+function revealHowToSection() {
+  if (howToIntroPlayed) return;
+  howToIntroPlayed = true;
+
+  const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+  timeline
+    .to(howToEyebrow, { autoAlpha: 1, y: 0, duration: .45 }, 0)
+    .to(howToTitle, { autoAlpha: 1, y: 0, duration: .6 }, .1)
+    .to(howToDescription, { autoAlpha: 1, y: 0, duration: .56 }, .22)
+    .to(howToSteps, { autoAlpha: 1, y: 0, scale: 1, duration: .6, stagger: .11 }, .34)
+    .to(howToStepIcons, { scale: 1, rotation: 0, duration: .6, stagger: .11, ease: "back.out(1.7)" }, .38)
+    .to(howToCta, { autoAlpha: 1, y: 0, duration: .5 }, .74);
+}
+
+if (howToSection && !reduceMotion) {
+  gsap.set([howToEyebrow, howToTitle, howToDescription, howToCta], { autoAlpha: 0, y: 24 });
+  gsap.set(howToSteps, { autoAlpha: 0, y: 32, scale: .96 });
+  gsap.set(howToStepIcons, { scale: .72, rotation: -8 });
+
+  ScrollTrigger.create({
+    trigger: howToSection,
+    start: "top 75%",
+    onEnter: revealHowToSection,
+    onEnterBack: revealHowToSection,
+  });
+
+  if (howToGlow) {
+    gsap.fromTo(
+      howToGlow,
+      { yPercent: -6, scale: .98 },
+      {
+        yPercent: 8,
+        scale: 1.04,
+        ease: "none",
+        scrollTrigger: {
+          trigger: howToSection,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      }
+    );
+  }
+}
+
 const partnerGrid = document.querySelector(".partner-grid");
 const partnerSection = document.querySelector(".partners");
 const partnerCopy = partnerSection.querySelector(".partners__copy");
