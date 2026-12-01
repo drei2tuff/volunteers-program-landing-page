@@ -359,6 +359,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const howToSection = document.querySelector(".how-to");
 const howToGlow = howToSection?.querySelector(".section-glow--mint");
+const howToBlobLeft = howToSection?.querySelector(".how-to__blob--left");
+const howToBlobRight = howToSection?.querySelector(".how-to__blob--right");
 const howToEyebrow = howToSection?.querySelector(".section-heading--green .eyebrow");
 const howToTitle = howToSection?.querySelector(".section-heading--green h2");
 const howToDescription = howToSection?.querySelector(".section-heading--green > p:last-child");
@@ -374,6 +376,8 @@ function revealHowToSection() {
 
   const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
   timeline
+    .to(howToBlobLeft, { autoAlpha: 1, x: 0, y: 0, duration: .75 }, 0)
+    .to(howToBlobRight, { autoAlpha: 1, x: 0, y: 0, duration: .75 }, 0)
     .to(howToEyebrow, { autoAlpha: 1, y: 0, duration: .45 }, 0)
     .to(howToTitle, { autoAlpha: 1, y: 0, duration: .6 }, .1)
     .to(howToDescription, { autoAlpha: 1, y: 0, duration: .56 }, .22)
@@ -383,6 +387,8 @@ function revealHowToSection() {
 }
 
 if (howToSection && !reduceMotion) {
+  if (howToBlobLeft) gsap.set(howToBlobLeft, { autoAlpha: 0, x: -32, y: 32 });
+  if (howToBlobRight) gsap.set(howToBlobRight, { autoAlpha: 0, x: 32, y: 32 });
   gsap.set([howToEyebrow, howToTitle, howToDescription, howToCta], { autoAlpha: 0, y: 24 });
   gsap.set(howToSteps, { autoAlpha: 0, y: 32, scale: .96 });
   gsap.set(howToStepIcons, { scale: .72, rotation: -8 });

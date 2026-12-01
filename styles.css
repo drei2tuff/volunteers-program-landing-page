@@ -801,6 +801,25 @@ button {
   opacity: .4;
 }
 
+.how-to__blob {
+  position: absolute;
+  bottom: 0;
+  z-index: 0;
+  width: clamp(180px, 27vw, 380px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.how-to__blob--left {
+  left: 0;
+}
+
+.how-to__blob--right {
+  right: 0;
+  transform: scaleX(-1);
+}
+
 .section-heading--green {
   max-width: 1050px;
   margin-bottom: 44px;
@@ -1866,6 +1885,11 @@ button {
 
   .section-heading--green > p:last-child {
     font-size: 17px;
+  }
+
+  .how-to__blob {
+    width: clamp(130px, 34vw, 210px);
+    opacity: .85;
   }
 
   .partners__inner {
