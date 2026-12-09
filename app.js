@@ -22,10 +22,12 @@ if (heroCarousel) {
   const heroStatus = heroCarousel.querySelector(".hero-carousel__status");
   const heroPrevious = heroCarousel.querySelector(".hero-carousel__arrow--previous");
   const heroNext = heroCarousel.querySelector(".hero-carousel__arrow--next");
+  const heroBanner = heroCarousel.closest(".hero") || heroCarousel;
   const heroAutoplayDelay = 6000;
   let heroIndex = 0;
   let heroAutoplayTimer = null;
   let heroFocused = false;
+  let heroHovered = false;
 
   function updateHeroSlide(nextIndex, announce = false) {
     heroIndex = (nextIndex + heroSlides.length) % heroSlides.length;
@@ -55,7 +57,7 @@ if (heroCarousel) {
 
   function scheduleHeroAutoplay() {
     stopHeroAutoplay();
-    if (heroFocused || document.hidden) return;
+    if (heroFocused || heroHovered || document.hidden) return;
 
     heroAutoplayTimer = window.setTimeout(() => {
       updateHeroSlide(heroIndex + 1);
@@ -83,6 +85,14 @@ if (heroCarousel) {
       heroFocused = false;
       scheduleHeroAutoplay();
     }
+  });
+  heroBanner.addEventListener("pointerenter", () => {
+    heroHovered = true;
+    stopHeroAutoplay();
+  });
+  heroBanner.addEventListener("pointerleave", () => {
+    heroHovered = false;
+    scheduleHeroAutoplay();
   });
   document.addEventListener("visibilitychange", scheduleHeroAutoplay);
 
