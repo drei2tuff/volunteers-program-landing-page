@@ -120,39 +120,78 @@ programTabs.forEach((tab) => {
 });
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+function bindCarouselArrowStates(arrows) {
+  arrows.forEach((arrow) => {
+    // Arrow hover and focus states use GSAP so the slider has no competing CSS transitions.
+    const setArrowState = (active) => {
+      gsap.to(arrow, {
+        scale: active ? 1.06 : 1,
+        backgroundColor: active ? "#064a9b" : "rgba(255, 255, 255, .72)",
+        color: active ? "#fff" : "#064a9b",
+        boxShadow: active ? "0 8px 20px rgba(6, 74, 155, .24), 0 0 0 4px rgba(0, 78, 201, .12)" : "0 6px 16px rgba(6, 74, 155, .08)",
+        duration: reduceMotion ? 0 : .2,
+        overwrite: "auto",
+      });
+    };
+    arrow.addEventListener("pointerenter", () => setArrowState(true));
+    arrow.addEventListener("pointerleave", () => setArrowState(false));
+    arrow.addEventListener("focus", () => setArrowState(true));
+    arrow.addEventListener("blur", () => setArrowState(false));
+  });
+}
+
+const welcomeSection = document.querySelector(".welcome");
+const welcomeEyebrow = document.querySelector(".welcome__copy .eyebrow");
+const welcomeTitle = document.querySelector(".welcome h1");
+const welcomeDescription = document.querySelector(".welcome__description");
+const welcomeButtons = document.querySelector(".welcome .button-row");
+const welcomeHeading = document.querySelector(".welcome-carousel__heading");
+const welcomeFooter = document.querySelector(".welcome-carousel__footer");
+const welcomeCarousel = document.querySelector(".welcome-carousel");
 const welcomeViewport = document.querySelector(".welcome-carousel__viewport");
 const welcomeTrack = document.querySelector(".welcome-carousel__track");
 const welcomeSlides = Array.from(document.querySelectorAll(".welcome-carousel__slide"));
+const welcomeCards = Array.from(document.querySelectorAll(".welcome-carousel__card"));
+const welcomeArrows = Array.from(document.querySelectorAll(".welcome-carousel__arrow"));
+const welcomeCursor = document.querySelector(".welcome-carousel__cursor");
 const welcomeStatus = document.querySelector(".welcome-carousel__status");
-const welcomeCounter = document.querySelector(".welcome-carousel__counter");
+const welcomeCurrentCounter = document.querySelector(".welcome-carousel__index span");
 const welcomePhotos = [
   "Bayanihang QC volunteers gathered together",
   "Volunteers working together",
   "Volunteers serving the community",
 ];
+const WELCOME_AUTOPLAY_DELAY = 4000;
 let welcomeIndex = 3;
 let welcomeLoopIndex = null;
 let welcomeAnimating = false;
 let welcomeDragStart = null;
 let welcomeDragOffset = 0;
+let welcomeActive = false;
+let welcomeHasPlayed = false;
+let welcomeReady = false;
+let welcomeAutoplayPaused = false;
+let welcomeAutoplayTimer = null;
 
 function getWelcomeOffset(index) {
-  const slide = welcomeSlides[index];
-  return welcomeViewport.clientWidth / 2 - slide.offsetLeft - slide.offsetWidth / 2;
+  return -welcomeSlides[index].offsetLeft;
 }
 
 function setWelcomeCardStates(animate = false) {
   welcomeSlides.forEach((slide, index) => {
     const active = index === welcomeIndex;
-    const adjacent = index === welcomeIndex - 1 || index === welcomeIndex + 1;
+    const next1 = index === welcomeIndex + 1;
+    const next2 = index === welcomeIndex + 2;
     const options = {
-      scale: active ? 1 : .94,
-      rotationY: index === welcomeIndex - 1 ? 5 : index === welcomeIndex + 1 ? -5 : 0,
-      opacity: active ? 1 : adjacent ? .76 : .45,
+      scale: active ? 1 : next1 ? .96 : .92,
+      rotationY: active ? 0 : next1 ? -3 : next2 ? -5 : 0,
       duration: animate && !reduceMotion ? .48 : 0,
       ease: "power3.out",
       overwrite: "auto",
     };
+    if (welcomeReady) options.opacity = active ? 1 : next1 ? .65 : next2 ? .42 : .25;
     if (animate && !reduceMotion) gsap.to(slide, options);
     else gsap.set(slide, options);
   });
@@ -160,12 +199,34 @@ function setWelcomeCardStates(animate = false) {
 
 function updateWelcomeStatus() {
   const photoIndex = ((welcomeIndex - 3) % 3 + 3) % 3;
-  welcomeCounter.textContent = `0${photoIndex + 1} / 03`;
+  welcomeCurrentCounter.textContent = `0${photoIndex + 1}`;
   welcomeStatus.textContent = `Photo ${photoIndex + 1} of 3: ${welcomePhotos[photoIndex]}`;
 }
 
-function moveWelcomeCarousel(direction) {
+function stopWelcomeAutoplay() {
+  if (welcomeAutoplayTimer !== null) {
+    window.clearInterval(welcomeAutoplayTimer);
+    welcomeAutoplayTimer = null;
+  }
+}
+
+function startWelcomeAutoplay() {
+  if (reduceMotion || !welcomeActive || welcomeAutoplayPaused || document.hidden || welcomeAutoplayTimer !== null) return;
+  welcomeAutoplayTimer = window.setInterval(() => {
+    if (!welcomeAnimating && welcomeDragStart === null) {
+      moveWelcomeCarousel(1, true);
+    }
+  }, WELCOME_AUTOPLAY_DELAY);
+}
+
+function resetWelcomeAutoplay() {
+  stopWelcomeAutoplay();
+  startWelcomeAutoplay();
+}
+
+function moveWelcomeCarousel(direction, isAuto = false) {
   if (welcomeAnimating) return;
+  if (!isAuto) resetWelcomeAutoplay();
 
   let destination = welcomeIndex + direction;
   welcomeLoopIndex = null;
@@ -206,12 +267,69 @@ function settleWelcomeDrag() {
   welcomeDragOffset = 0;
   welcomeViewport.classList.remove("is-dragging");
   if (Math.abs(distance) > 45) moveWelcomeCarousel(distance < 0 ? 1 : -1);
-  else gsap.to(welcomeTrack, { x: getWelcomeOffset(welcomeIndex), duration: reduceMotion ? 0 : .3, ease: "power2.out" });
+  else {
+    gsap.to(welcomeTrack, { x: getWelcomeOffset(welcomeIndex), duration: reduceMotion ? 0 : .3, ease: "power2.out" });
+    resetWelcomeAutoplay();
+  }
 }
 
 gsap.set(welcomeTrack, { x: getWelcomeOffset(welcomeIndex) });
 setWelcomeCardStates();
 updateWelcomeStatus();
+
+function enterWelcome() {
+  if (welcomeActive) {
+    startWelcomeAutoplay();
+    return;
+  }
+  welcomeActive = true;
+  if (welcomeHasPlayed) {
+    startWelcomeAutoplay();
+    return;
+  }
+  welcomeHasPlayed = true;
+  welcomeReady = false;
+  gsap.set(welcomeTrack, { x: getWelcomeOffset(welcomeIndex) });
+
+  if (reduceMotion) {
+    welcomeReady = true;
+    gsap.set([welcomeEyebrow, welcomeTitle, welcomeDescription, welcomeButtons, welcomeHeading, welcomeFooter], { autoAlpha: 1, y: 0 });
+    gsap.set(welcomeSlides, { autoAlpha: 1, y: 0 });
+    setWelcomeCardStates(false);
+    return;
+  }
+
+  gsap.set(welcomeSlides, { autoAlpha: 0, y: 48 });
+  const introTimeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+  introTimeline
+    .fromTo(welcomeEyebrow, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .5 }, 0)
+    .fromTo(welcomeTitle, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .68 }, .12)
+    .fromTo(welcomeDescription, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .62 }, .27)
+    .fromTo(welcomeButtons, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: .5 }, .46)
+    .fromTo(welcomeHeading, { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: .5 }, .34)
+    .fromTo(welcomeSlides, { autoAlpha: 0, y: 48 }, { autoAlpha: 1, y: 0, duration: .72, stagger: .11 }, .5)
+    .fromTo(welcomeFooter, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: .45 }, .92)
+    .add(() => {
+      welcomeReady = true;
+      setWelcomeCardStates(true);
+      startWelcomeAutoplay();
+    });
+}
+
+function leaveWelcome() {
+  welcomeActive = false;
+  stopWelcomeAutoplay();
+}
+
+ScrollTrigger.create({
+  trigger: welcomeSection,
+  start: "top 75%",
+  end: "bottom 25%",
+  onEnter: enterWelcome,
+  onEnterBack: enterWelcome,
+  onLeave: leaveWelcome,
+  onLeaveBack: leaveWelcome,
+});
 
 welcomeViewport.addEventListener("pointerdown", (event) => {
   if (event.button !== 0 || welcomeAnimating) return;
@@ -219,15 +337,54 @@ welcomeViewport.addEventListener("pointerdown", (event) => {
   welcomeDragOffset = 0;
   welcomeViewport.setPointerCapture(event.pointerId);
   welcomeViewport.classList.add("is-dragging");
+  stopWelcomeAutoplay();
   gsap.killTweensOf(welcomeTrack);
 });
 welcomeViewport.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "mouse" && finePointer) {
+    const bounds = welcomeViewport.getBoundingClientRect();
+    gsap.to(welcomeCursor, {
+      x: event.clientX - bounds.left - 42,
+      y: event.clientY - bounds.top - 42,
+      autoAlpha: 1,
+      scale: 1,
+      duration: reduceMotion ? 0 : .2,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  }
+
   if (welcomeDragStart === null) return;
   welcomeDragOffset = event.clientX - welcomeDragStart;
   gsap.set(welcomeTrack, { x: getWelcomeOffset(welcomeIndex) + welcomeDragOffset });
 });
 welcomeViewport.addEventListener("pointerup", settleWelcomeDrag);
 welcomeViewport.addEventListener("pointercancel", settleWelcomeDrag);
+welcomeViewport.addEventListener("pointerleave", () => {
+  if (!reduceMotion) gsap.to(welcomeCursor, { autoAlpha: 0, scale: .85, duration: .18, overwrite: "auto" });
+});
+welcomeCarousel.addEventListener("pointerenter", () => {
+  welcomeAutoplayPaused = true;
+  stopWelcomeAutoplay();
+});
+welcomeCarousel.addEventListener("pointerleave", () => {
+  welcomeAutoplayPaused = false;
+  startWelcomeAutoplay();
+});
+welcomeCarousel.addEventListener("focusin", () => {
+  welcomeAutoplayPaused = true;
+  stopWelcomeAutoplay();
+});
+welcomeCarousel.addEventListener("focusout", (event) => {
+  if (!welcomeCarousel.contains(event.relatedTarget)) {
+    welcomeAutoplayPaused = false;
+    startWelcomeAutoplay();
+  }
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) stopWelcomeAutoplay();
+  else startWelcomeAutoplay();
+});
 welcomeViewport.addEventListener("keydown", (event) => {
   if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
     event.preventDefault();
@@ -236,8 +393,22 @@ welcomeViewport.addEventListener("keydown", (event) => {
 });
 document.querySelector(".welcome-carousel__arrow--previous").addEventListener("click", () => moveWelcomeCarousel(-1));
 document.querySelector(".welcome-carousel__arrow--next").addEventListener("click", () => moveWelcomeCarousel(1));
+welcomeCards.forEach((card) => {
+  card.addEventListener("pointerenter", () => {
+    if (!reduceMotion) gsap.to(card, { scale: 1.035, /* boxShadow: "0 22px 46px rgba(0, 78, 201, .23)", */ duration: .32, ease: "power3.out", overwrite: "auto" });
+  });
+  card.addEventListener("pointerleave", () => {
+    gsap.to(card, { scale: 1, /* boxShadow: "0 14px 34px rgba(33, 55, 74, .13)", */ duration: reduceMotion ? 0 : .32, ease: "power3.out", overwrite: "auto" });
+  });
+});
+bindCarouselArrowStates(welcomeArrows);
 window.addEventListener("resize", () => {
   gsap.killTweensOf(welcomeTrack);
+  if (welcomeLoopIndex !== null) {
+    welcomeIndex = welcomeLoopIndex;
+    welcomeLoopIndex = null;
+    updateWelcomeStatus();
+  }
   welcomeAnimating = false;
   welcomeDragStart = null;
   welcomeDragOffset = 0;
@@ -350,7 +521,6 @@ const impactCursor = document.querySelector(".impact-slider__cursor");
 const impactSlider = document.querySelector(".impact-slider");
 const impactStatus = document.querySelector(".impact-slider__status");
 const impactCurrentCounter = document.querySelector(".why-volunteer__visual-index span");
-const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 const IMPACT_CARD_COUNT = 4;
 const IMPACT_AUTOPLAY_DELAY = 4000;
 let impactIndex = IMPACT_CARD_COUNT;
@@ -831,23 +1001,7 @@ document.querySelector(".impact-slider__arrow--next").addEventListener("click", 
 //   });
 // });
 
-impactArrows.forEach((arrow) => {
-  // Arrow hover and focus states use GSAP so the slider has no competing CSS transitions.
-  const setArrowState = (active) => {
-    gsap.to(arrow, {
-      scale: active ? 1.06 : 1,
-      backgroundColor: active ? "#064a9b" : "rgba(255, 255, 255, .72)",
-      color: active ? "#fff" : "#064a9b",
-      boxShadow: active ? "0 8px 20px rgba(6, 74, 155, .24), 0 0 0 4px rgba(0, 78, 201, .12)" : "0 6px 16px rgba(6, 74, 155, .08)",
-      duration: reduceMotion ? 0 : .2,
-      overwrite: "auto",
-    });
-  };
-  arrow.addEventListener("pointerenter", () => setArrowState(true));
-  arrow.addEventListener("pointerleave", () => setArrowState(false));
-  arrow.addEventListener("focus", () => setArrowState(true));
-  arrow.addEventListener("blur", () => setArrowState(false));
-});
+bindCarouselArrowStates(impactArrows);
 
 // Match the card glow on the primary action while keeping hover motion in GSAP.
 storyCta.addEventListener("pointerenter", () => {
