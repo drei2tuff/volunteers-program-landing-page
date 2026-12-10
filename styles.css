@@ -376,9 +376,9 @@ button {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, .32fr) minmax(0, 1.70fr);
   align-items: center;
-  gap: clamp(1.5rem, 5vw, 5rem);
+  gap: clamp(32px, 5vw, 84px);
 }
 
 .welcome__copy {
@@ -480,6 +480,36 @@ button {
   min-width: 0;
   align-items: center;
   justify-content: center;
+  transform: translateX(max(0px, calc((90vw - var(--content-width)) / 2 - 48px)));
+}
+
+@media (min-width: 1344px) {
+  .welcome__content {
+    gap: 320px;
+  }
+
+  .welcome__copy {
+    width: 460px;
+  }
+}
+
+@media (min-width: 1001px) and (max-width: 1343px) {
+  .welcome__content {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: clamp(24px, 3vw, 40px);
+  }
+
+  .welcome__copy {
+    width: 100%;
+  }
+
+  .welcome__gallery {
+    transform: none;
+  }
+
+  .welcome-carousel__card img {
+    aspect-ratio: .82;
+  }
 }
 
 .welcome-carousel {
@@ -488,7 +518,39 @@ button {
   min-width: 0;
 }
 
+.welcome-carousel__heading,
+.welcome-carousel__footer,
+.welcome-carousel__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.welcome-carousel__heading {
+  margin-bottom: 18px;
+  color: #34495b;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.welcome-carousel__index {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #607789;
+  font-variant-numeric: tabular-nums;
+}
+
+.welcome-carousel__index i {
+  width: 34px;
+  height: 1px;
+  background: #f8782e;
+}
+
 .welcome-carousel__viewport {
+  position: relative;
   min-width: 0;
   overflow: hidden;
   touch-action: pan-y;
@@ -518,11 +580,15 @@ button {
 }
 
 .welcome-carousel__card {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .86);
   border-radius: 17px;
   background: rgba(255, 255, 255, .92);
-  box-shadow: 0 14px 34px rgba(33, 55, 74, .13);
+  /* box-shadow: 0 14px 34px rgba(33, 55, 74, .13); */
+  will-change: transform, box-shadow;
 }
 
 .welcome-carousel__card img {
@@ -535,40 +601,55 @@ button {
 
 .welcome-carousel__card figcaption {
   display: flex;
-  min-height: 48px;
+  flex: 1 1 auto;
   align-items: center;
   gap: 7px;
-  padding: 9px 10px;
+  padding: 14px 14px 16px;
   color: #283f52;
-  font-size: clamp(10px, .85vw, 13px);
+  font-size: clamp(11.5px, .92vw, 13.5px);
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.38;
 }
 
 .welcome-carousel__card figcaption span {
   flex: 0 0 auto;
   color: #f07832;
   font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
   font-variant-numeric: tabular-nums;
 }
 
-.welcome-carousel__footer,
-.welcome-carousel__controls {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.welcome-carousel__cursor {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 84px;
+  height: 84px;
+  place-items: center;
+  border-radius: 50%;
+  background: #160b2c;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .07em;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .welcome-carousel__footer {
-  min-height: 52px;
-  margin-top: 8px;
+  min-height: 54px;
+  margin-top: 12px;
 }
 
-.welcome-carousel__counter {
+.welcome-carousel__hint {
   color: #607789;
   font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: .08em;
+  letter-spacing: .07em;
 }
 
 .welcome-carousel__controls {
@@ -577,16 +658,23 @@ button {
 
 .welcome-carousel__arrow {
   display: grid;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   place-items: center;
-  border: 1px solid rgba(6, 74, 155, .46);
+  border: 1px solid rgba(6, 74, 155, .24);
   border-radius: 50%;
-  background: rgba(255, 255, 255, .38);
+  background: rgba(255, 255, 255, .72);
   color: #064a9b;
-  font-size: 22px;
-  line-height: 1;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(6, 74, 155, .08);
   cursor: pointer;
+}
+
+.welcome-carousel__arrow svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
 
 .welcome-carousel__arrow:focus-visible,
@@ -1339,6 +1427,19 @@ button {
 }
 
 @media (max-height: 650px) and (min-width: 701px) {
+  .welcome-carousel__heading {
+    margin-bottom: 10px;
+  }
+
+  .welcome-carousel__card img {
+    aspect-ratio: .88;
+  }
+
+  .welcome-carousel__footer {
+    min-height: 44px;
+    margin-top: 8px;
+  }
+
   .why-volunteer__layout {
     gap: 4vw;
     padding: 24px 4vw;
@@ -1380,6 +1481,7 @@ button {
 }
 
 @media (max-height: 650px) and (min-width: 1344px) {
+  .welcome__content,
   .why-volunteer__layout {
     gap: 340px;
   }
@@ -1713,6 +1815,10 @@ button {
     width: 100%;
   }
 
+  .welcome__gallery {
+    transform: none;
+  }
+
   .welcome-carousel__slide {
     flex-basis: 44%;
   }
@@ -1722,7 +1828,7 @@ button {
   }
 
   .welcome-carousel__card figcaption {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .event-grid {
@@ -1829,21 +1935,30 @@ button {
     font-size: clamp(1rem, 4.5vw, 1.125rem);
   }
 
+  .welcome-carousel__heading {
+    display: none;
+  }
+
   .welcome-carousel__slide {
     flex-basis: 78%;
   }
 
   .welcome-carousel__card img {
-    aspect-ratio: 1.12;
+    aspect-ratio: .95;
   }
 
   .welcome-carousel__card figcaption {
-    min-height: 42px;
+    padding: 12px;
     font-size: 12px;
   }
 
   .welcome-carousel__footer {
     min-height: 44px;
+    margin-top: 8px;
+  }
+
+  .welcome-carousel__cursor {
+    display: none;
   }
 
   .welcome-carousel__arrow {
