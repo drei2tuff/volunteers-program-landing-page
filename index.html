@@ -7,10 +7,12 @@
     <meta name="description" content="Find your place to serve with Bayanihang QC. Explore volunteer opportunities and make a difference in Quezon City.">
     <title>Bayanihang QC | Volunteer with us</title>
     <link rel="stylesheet" href="tailwind.generated.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.css">
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.js"></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -118,6 +120,52 @@
           </div>
         </div>
       </section>
+
+      <section class="activities-calendar section-pad" id="activities-calendar">
+        <img class="section-glow section-glow--blue" src="assets/f2c1c.svg" alt="">
+        <img class="section-glow section-glow--green" src="assets/8487b.svg" alt="">
+        <div class="page-width activities-calendar__inner">
+          <div class="section-heading">
+            <h2>Calendar of Activities</h2>
+            <p>Stay informed about upcoming volunteer opportunities, training sessions, community outreach programs, and other BAYANIHANG QC initiatives.</p>
+          </div>
+          <div class="calendar-filters" role="group" aria-label="Filter calendar by program">
+            <button class="calendar-filter is-active" type="button" aria-pressed="true" data-category="all">All Events</button>
+            <button class="calendar-filter" type="button" aria-pressed="false" data-category="past">Past Activities</button>
+            <button class="calendar-filter" type="button" aria-pressed="false" data-category="ecosulong">QC EcoSulong</button>
+            <button class="calendar-filter" type="button" aria-pressed="false" data-category="edukaksyon">QC EdukAksyon</button>
+            <button class="calendar-filter" type="button" aria-pressed="false" data-category="siglaro">QC SigLaro</button>
+            <button class="calendar-filter" type="button" aria-pressed="false" data-category="kyuspecial">KyuSpecial Events</button>
+            <button class="calendar-filter" type="button" aria-pressed="false" data-category="palarong">Palarong Pambansa 2027</button>
+          </div>
+          <div class="calendar-wrapper">
+            <div id="calendar" aria-label="Volunteer activities calendar"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="event-modal" id="eventModal" aria-hidden="true">
+        <section class="event-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDescription" tabindex="-1">
+          <button class="event-modal__close" id="closeModal" type="button" aria-label="Close event details">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <p class="event-modal__program" id="modalProgram">Program</p>
+          <h2 id="modalTitle">Event title</h2>
+          <dl class="event-modal__details">
+            <div><dt>Date</dt><dd id="modalDate"></dd></div>
+            <div><dt>Time</dt><dd id="modalTime"></dd></div>
+            <div><dt>Location</dt><dd id="modalLocation"></dd></div>
+          </dl>
+          <div class="event-modal__description">
+            <h3>About this activity</h3>
+            <p id="modalDescription"></p>
+          </div>
+          <div class="event-modal__actions">
+            <button class="button button--blue event-modal__dismiss" id="closeModalBtn" type="button">Close</button>
+            <a class="button button--orange" id="registerEvent" href="#contact">Register Now</a>
+          </div>
+        </section>
+      </div>
 
       <section class="opportunities section-pad" id="opportunities">
         <img class="section-glow section-glow--blue" src="assets/f2c1c.svg" alt="">

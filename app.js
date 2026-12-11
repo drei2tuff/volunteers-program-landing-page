@@ -108,9 +108,9 @@ programTabs.forEach((tab) => {
     const filter = tab.dataset.filter;
 
     programTabs.forEach((item) => {
-      const isActive = item === tab;
-      item.classList.toggle("is-active", isActive);
-      item.setAttribute("aria-pressed", String(isActive));
+      const active = item === tab;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
     });
 
     eventCards.forEach((card) => {
@@ -118,6 +118,223 @@ programTabs.forEach((tab) => {
     });
   });
 });
+
+const calendarElement = document.querySelector("#calendar");
+
+if (calendarElement) {
+  if (!window.FullCalendar) {
+    calendarElement.textContent = "The activities calendar could not be loaded. Please try again later.";
+    calendarElement.setAttribute("role", "status");
+  } else {
+    const calendarFilters = Array.from(document.querySelectorAll(".calendar-filter"));
+    const calendarWrapper = document.querySelector(".calendar-wrapper");
+    const eventModal = document.querySelector("#eventModal");
+    const modalDialog = eventModal.querySelector(".event-modal__dialog");
+    const registerEvent = document.querySelector("#registerEvent");
+    let lastFocusedElement = null;
+
+    // Sample events from the supplied calendar prototype. Replace these with approved listings.
+    const volunteerEvents = [
+      {
+        title: "QC EcoSulong",
+        start: "2026-12-05T08:00:00",
+        end: "2026-12-05T12:00:00",
+        allDay: false,
+        extendedProps: {
+          category: "ecosulong",
+          program: "QC EcoSulong",
+          time: "8:00 AM - 12:00 PM",
+          location: "Quezon City",
+          description: "Sample completed activity added to preview the Past Activities filter. Replace with approved event details before launch.",
+        },
+      },
+      {
+        title: "QC EcoSulong",
+        start: "2026-12-12T09:00:00",
+        end: "2026-12-12T11:00:00",
+        allDay: false,
+        extendedProps: {
+          category: "ecosulong",
+          program: "QC EcoSulong",
+          time: "9:00 AM - 11:00 AM",
+          location: "Quezon City Hall",
+          description: "Orientation session for newly registered volunteers. Learn about the mission, responsibilities, and upcoming volunteer opportunities.",
+        },
+      },
+      {
+        title: "QC EcoSulong",
+        start: "2026-12-15T08:00:00",
+        end: "2026-12-15T12:00:00",
+        allDay: false,
+        extendedProps: {
+          category: "ecosulong",
+          program: "QC EcoSulong",
+          time: "8:00 AM - 12:00 PM",
+          location: "Barangay Commonwealth",
+          description: "Join fellow volunteers in cleaning public spaces and promoting environmental awareness within the community.",
+        },
+      },
+      {
+        title: "QC EdukAksyon",
+        start: "2026-12-18T13:00:00",
+        end: "2026-12-18T17:00:00",
+        allDay: false,
+        extendedProps: {
+          category: "edukaksyon",
+          program: "QC EdukAksyon",
+          time: "1:00 PM - 5:00 PM",
+          location: "QC Training Center",
+          description: "Basic first aid and emergency response training designed for active BAYANIHANG QC volunteers.",
+        },
+      },
+      {
+        title: "KyuSpecial Events",
+        start: "2026-12-22T08:00:00",
+        end: "2026-12-22T16:00:00",
+        allDay: false,
+        extendedProps: {
+          category: "kyuspecial",
+          program: "KyuSpecial Events",
+          time: "8:00 AM - 4:00 PM",
+          location: "District 2 Operations Center",
+          description: "Distribution of relief goods and assistance to affected communities.",
+        },
+      },
+    ];
+
+    const programColors = {
+      ecosulong: "#bbf7d0",
+      edukaksyon: "#bfdbfe",
+      siglaro: "#fecaca",
+      kyuspecial: "#fed7aa",
+      palarong: "#fecaca",
+    };
+
+    volunteerEvents.forEach((event) => {
+      event.color = programColors[event.extendedProps.category] || "#64748b";
+      event.textColor = "#17324b";
+    });
+
+    function isPastActivity(event) {
+      const end = event.end ? new Date(event.end) : new Date(event.start);
+
+      if (event.allDay) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return end <= today;
+      }
+
+      return end < new Date();
+    }
+
+    const modalFields = {
+      title: document.querySelector("#modalTitle"),
+      date: document.querySelector("#modalDate"),
+      time: document.querySelector("#modalTime"),
+      location: document.querySelector("#modalLocation"),
+      description: document.querySelector("#modalDescription"),
+      program: document.querySelector("#modalProgram"),
+    };
+
+    function closeEventModal() {
+      eventModal.classList.remove("is-open");
+      eventModal.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("has-event-modal");
+      if (lastFocusedElement) lastFocusedElement.focus();
+    }
+
+    function openEventModal(event) {
+      lastFocusedElement = document.activeElement;
+      modalFields.title.textContent = event.title;
+      modalFields.program.textContent = event.extendedProps.program || event.title;
+      modalFields.date.textContent = event.start.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      });
+      modalFields.time.textContent = event.extendedProps.time || "To be announced";
+      modalFields.location.textContent = event.extendedProps.location || "Location not specified";
+      modalFields.description.textContent = event.extendedProps.description || "More details will be announced soon.";
+      registerEvent.href = "#contact";
+      eventModal.classList.add("is-open");
+      eventModal.setAttribute("aria-hidden", "false");
+      document.body.classList.add("has-event-modal");
+      modalDialog.focus();
+    }
+
+    const calendar = new FullCalendar.Calendar(calendarElement, {
+      initialView: "dayGridMonth",
+      height: 620,
+      expandRows: true,
+      eventDisplay: "block",
+      views: {
+        dayGridMonth: { displayEventTime: false },
+        timeGridWeek: { displayEventTime: true, displayEventEnd: true },
+        listWeek: { displayEventTime: true, displayEventEnd: true },
+      },
+      eventClassNames(info) {
+        return isPastActivity(info.event) ? ["is-past-activity"] : [];
+      },
+      headerToolbar: {
+        left: "prev,next",
+        center: "title",
+        right: "dayGridMonth,timeGridWeek,listWeek",
+      },
+      buttonText: { month: "Month", week: "Week", list: "List" },
+      events: volunteerEvents,
+      datesSet(info) {
+        calendarWrapper.classList.toggle("is-list-view", info.view.type.startsWith("list"));
+      },
+      eventClick(info) {
+        openEventModal(info.event);
+      },
+    });
+
+    calendar.render();
+
+    calendarFilters.forEach((button) => {
+      button.addEventListener("click", () => {
+        const category = button.dataset.category;
+        calendarFilters.forEach((filter) => {
+          const active = filter === button;
+          filter.classList.toggle("is-active", active);
+          filter.setAttribute("aria-pressed", String(active));
+        });
+
+        calendar.removeAllEvents();
+        volunteerEvents
+          .filter((event) => {
+            if (category === "all") return true;
+            if (category !== "past") return event.extendedProps.category === category;
+            return isPastActivity(event);
+          })
+          .forEach((event) => calendar.addEvent(event));
+      });
+    });
+
+    document.querySelector("#closeModal").addEventListener("click", closeEventModal);
+    document.querySelector("#closeModalBtn").addEventListener("click", closeEventModal);
+    eventModal.addEventListener("click", (event) => {
+      if (event.target === eventModal) closeEventModal();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (!eventModal.classList.contains("is-open")) return;
+      if (event.key === "Escape") closeEventModal();
+      if (event.key === "Tab") {
+        const focusable = Array.from(eventModal.querySelectorAll("a[href], button:not([disabled])"));
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    });
+  }
+}
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -536,6 +753,28 @@ let storyReady = false;
 let ambientTween;
 
 gsap.registerPlugin(ScrollTrigger);
+
+const activitiesCalendarSection = document.querySelector(".activities-calendar");
+
+if (activitiesCalendarSection && !reduceMotion) {
+  const calendarHeading = activitiesCalendarSection.querySelector(".section-heading");
+  const calendarFilterButtons = Array.from(activitiesCalendarSection.querySelectorAll(".calendar-filter"));
+  const calendarPanel = activitiesCalendarSection.querySelector(".calendar-wrapper");
+
+  const calendarReveal = gsap.timeline({
+    scrollTrigger: {
+      trigger: activitiesCalendarSection,
+      start: "top 78%",
+      once: true,
+    },
+    defaults: { ease: "power3.out" },
+  });
+
+  calendarReveal
+    .fromTo(calendarHeading, { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: .65 })
+    .fromTo(calendarFilterButtons, { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: .42, stagger: .06 }, "-=.32")
+    .fromTo(calendarPanel, { autoAlpha: 0, y: 28 }, { autoAlpha: 1, y: 0, duration: .68 }, "-=.2");
+}
 
 const howToSection = document.querySelector(".how-to");
 const howToGlow = howToSection?.querySelector(".section-glow--mint");
