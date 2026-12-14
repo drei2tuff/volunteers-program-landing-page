@@ -119,6 +119,460 @@ programTabs.forEach((tab) => {
   });
 });
 
+const bookingModal = document.querySelector("#bookingModal");
+
+if (bookingModal) {
+  const bookingDialog = bookingModal.querySelector(".booking-modal__dialog");
+  const bookingTypeLabel = document.querySelector("#bookingTypeLabel");
+  const bookingOpportunity = document.querySelector("#bookingOpportunity");
+  const deploymentArea = document.querySelector("#deploymentArea");
+  const deploymentAreaTrigger = document.querySelector("#deploymentAreaTrigger");
+  const deploymentAreaTriggerText = document.querySelector("#deploymentAreaTriggerText");
+  const deploymentAreaOptions = document.querySelector("#deploymentAreaOptions");
+  const deploymentVenue = document.querySelector("#deploymentVenue");
+  const deploymentVenueTrigger = document.querySelector("#deploymentVenueTrigger");
+  const deploymentVenueOptions = document.querySelector("#deploymentVenueOptions");
+  const bookingVenueField = document.querySelector("#bookingVenueField");
+  const bookingStatus = document.querySelector("#bookingStatus");
+  const continueBooking = document.querySelector("#continueBooking");
+  const bookingBack = document.querySelector("#bookingBack");
+  const bookingStepOne = document.querySelector("#bookingStepOne");
+  const bookingStepTwo = document.querySelector("#bookingStepTwo");
+  const bookingStepperItems = Array.from(document.querySelectorAll(".booking-stepper [data-step]"));
+  const bookingCategoryGrid = document.querySelector("#bookingCategoryGrid");
+  const bookingTaskSection = document.querySelector("#bookingTaskSection");
+  const bookingTaskHeading = document.querySelector("#bookingTaskHeading");
+  const bookingTaskList = document.querySelector("#bookingTaskList");
+  const signupButtons = document.querySelectorAll(".event-card__signup");
+  let bookingAreas = [];
+  let bookingReturnFocus = null;
+  let bookingDataLoadError = false;
+  let currentBookingStep = 1;
+  let selectedTaskCategory = null;
+
+  const taskCategoryIcons = {
+    megaphone: "M3 11 21 6v12L3 14v-3Zm4 4 2 6h4l-3-5.5M21 10v4",
+    trophy: "M8 3h8v5a4 4 0 0 1-8 0V3Zm4 9v5m-4 4h8m-6-4-2 4m6-4 2 4M8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4",
+    broom: "m4 20 8-8m-3-3 7-7 4 4-7 7m-7-7 10 10M3 21h8",
+    hospitality: "M6 3v7m-3-7v4a3 3 0 0 0 6 0V3m-3 7v11m9-18v18m0-18c3 2 3 6 0 8",
+    headset: "M3 13v-2a9 9 0 0 1 18 0v2m-18 0v5h4v-7H3m18 2v5h-4v-7h4m-4 5a5 5 0 0 1-5 4h-1",
+    logistics: "m3 7 9-4 9 4-9 4-9-4Zm0 0v10l9 4 9-4V7m-9 4v10m-5-12 9-4",
+    safety: "M12 3 20 6v5c0 5-3.5 8.3-8 10-4.5-1.7-8-5-8-10V6l8-3Zm-3 9 2 2 4-4",
+    store: "M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6m-12-10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0",
+    supply: "M3 7 8 4l5 3-5 3-5-3Zm8 0 5-3 5 3-5 3-5-3ZM3 7v6l5 3 5-3V7m0 0v6l5 3 3-2V7m-13 9v5l5 3 5-3v-5",
+  };
+
+  function closeBookingFlow() {
+    bookingModal.classList.remove("is-open");
+    bookingModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("has-event-modal");
+    if (bookingReturnFocus) bookingReturnFocus.focus();
+  }
+
+  function resetBookingStep() {
+    deploymentArea.value = "";
+    deploymentAreaTriggerText.textContent = bookingDataLoadError ? "Deployment areas unavailable" : "Choose a deployment area";
+    deploymentAreaTrigger.disabled = bookingDataLoadError || bookingAreas.length === 0;
+    deploymentAreaOptions.querySelectorAll('[role="option"]').forEach((option) => {
+      option.setAttribute("aria-selected", option.dataset.placeholder === "true" ? "true" : "false");
+    });
+    deploymentAreaOptions.hidden = true;
+    deploymentAreaTrigger.setAttribute("aria-expanded", "false");
+    deploymentVenue.value = "";
+    setVenueTriggerLabel("Choose a venue");
+    deploymentVenueTrigger.setAttribute("aria-expanded", "false");
+    deploymentVenueOptions.replaceChildren();
+    deploymentVenueOptions.hidden = true;
+    bookingVenueField.hidden = true;
+    continueBooking.disabled = true;
+    selectedTaskCategory = null;
+    bookingCategoryGrid.replaceChildren();
+    bookingTaskSection.hidden = true;
+    bookingTaskList.replaceChildren();
+    setBookingStep(1);
+    bookingStatus.textContent = bookingDataLoadError
+      ? "We could not load the deployment areas. Please refresh the page and try again."
+      : "";
+  }
+
+  function setBookingStep(step) {
+    currentBookingStep = step;
+    bookingStepOne.hidden = step !== 1;
+    bookingStepTwo.hidden = step !== 2;
+    bookingBack.hidden = step === 1;
+    bookingStepperItems.forEach((item) => {
+      const itemStep = Number(item.dataset.step);
+      item.classList.toggle("is-current", itemStep === step);
+      item.classList.toggle("is-complete", itemStep < step);
+      if (itemStep === step) item.setAttribute("aria-current", "step");
+      else item.removeAttribute("aria-current");
+    });
+  }
+
+  function createTaskCategoryIcon(iconName) {
+    const namespace = "http://www.w3.org/2000/svg";
+    const icon = document.createElementNS(namespace, "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("fill", "none");
+    icon.setAttribute("stroke", "currentColor");
+    icon.setAttribute("stroke-width", "1.8");
+    icon.setAttribute("stroke-linecap", "round");
+    icon.setAttribute("stroke-linejoin", "round");
+    icon.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(namespace, "path");
+    path.setAttribute("d", taskCategoryIcons[iconName] || taskCategoryIcons.logistics);
+    icon.append(path);
+    return icon;
+  }
+
+  function renderTaskList(category) {
+    bookingTaskHeading.textContent = category.label;
+    bookingTaskList.replaceChildren();
+    bookingTaskSection.hidden = false;
+
+    if (!category.tasks || category.tasks.length === 0) {
+      const emptyState = document.createElement("p");
+      emptyState.className = "booking-task-empty";
+      emptyState.textContent = "Task details for this category are being prepared.";
+      bookingTaskList.append(emptyState);
+      return;
+    }
+
+    const largestSlotCount = Math.max(...category.tasks.map((task) => task.slots));
+    category.tasks.forEach((task) => {
+      const taskCard = document.createElement("article");
+      taskCard.className = "booking-task-card";
+      const taskName = document.createElement("h4");
+      taskName.textContent = task.name;
+      const slotLabel = document.createElement("p");
+      slotLabel.className = "booking-task-card__slots";
+      slotLabel.textContent = `${task.slots} volunteer slots available`;
+      const progress = document.createElement("div");
+      progress.className = "booking-task-card__progress";
+      progress.setAttribute("role", "progressbar");
+      progress.setAttribute("aria-label", `${task.name}: relative number of available slots`);
+      progress.setAttribute("aria-valuemin", "0");
+      progress.setAttribute("aria-valuemax", String(largestSlotCount));
+      progress.setAttribute("aria-valuenow", String(task.slots));
+      const fill = document.createElement("span");
+      fill.style.width = `${Math.max(8, (task.slots / largestSlotCount) * 100)}%`;
+      progress.append(fill);
+      taskCard.append(taskName, slotLabel, progress);
+      bookingTaskList.append(taskCard);
+    });
+  }
+
+  function renderTaskCategories(area) {
+    bookingCategoryGrid.replaceChildren();
+    bookingTaskSection.hidden = false;
+    bookingTaskHeading.textContent = "Choose a task category";
+    bookingTaskList.replaceChildren();
+    const taskPrompt = document.createElement("p");
+    taskPrompt.className = "booking-task-empty";
+    taskPrompt.textContent = "Select a category to view its specific tasks and available slots.";
+    bookingTaskList.append(taskPrompt);
+    const categories = area.taskCategories || [];
+
+    categories.forEach((category) => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "booking-category-card";
+      card.setAttribute("aria-pressed", String(selectedTaskCategory?.id === category.id));
+      card.append(createTaskCategoryIcon(category.icon));
+      const label = document.createElement("span");
+      label.textContent = category.label;
+      const indicator = document.createElement("span");
+      indicator.className = "booking-category-card__indicator";
+      indicator.setAttribute("aria-hidden", "true");
+      indicator.textContent = "›";
+      card.append(label, indicator);
+      card.addEventListener("click", () => {
+        selectedTaskCategory = category;
+        renderTaskCategories(area);
+        renderTaskList(category);
+        continueBooking.disabled = false;
+        bookingStatus.textContent = "";
+      });
+      bookingCategoryGrid.append(card);
+    });
+
+    if (selectedTaskCategory) renderTaskList(selectedTaskCategory);
+  }
+
+  function setVenueListOpen(open, focusList = false) {
+    deploymentVenueOptions.hidden = !open;
+    deploymentVenueTrigger.setAttribute("aria-expanded", String(open));
+    if (open && focusList) deploymentVenueOptions.querySelector('[role="option"]')?.focus();
+  }
+
+  function setAreaListOpen(open, focusList = false) {
+    deploymentAreaOptions.hidden = !open;
+    deploymentAreaTrigger.setAttribute("aria-expanded", String(open));
+    if (open && focusList) deploymentAreaOptions.querySelector('[role="option"]')?.focus();
+  }
+
+  function setVenueTriggerLabel(label) {
+    deploymentVenueTrigger.replaceChildren(document.createTextNode(label));
+    const chevron = document.createElement("span");
+    chevron.setAttribute("aria-hidden", "true");
+    chevron.textContent = "▾";
+    deploymentVenueTrigger.append(chevron);
+  }
+
+  function addVenueOption(venue, selected = false) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = venue ? "booking-venue-option" : "booking-venue-option booking-option-placeholder";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", String(selected));
+    option.dataset.placeholder = String(!venue);
+    option.tabIndex = -1;
+    option.textContent = venue || "Choose a venue";
+    option.addEventListener("click", () => {
+      deploymentVenue.value = venue;
+      setVenueTriggerLabel(venue || "Choose a venue");
+      deploymentVenueOptions.querySelectorAll('[role="option"]').forEach((item) => {
+        item.setAttribute("aria-selected", String(item === option));
+      });
+      setVenueListOpen(false);
+      continueBooking.disabled = !deploymentArea.value || !deploymentVenue.value;
+      selectedTaskCategory = null;
+      bookingCategoryGrid.replaceChildren();
+      bookingTaskSection.hidden = true;
+      bookingTaskList.replaceChildren();
+      bookingStatus.textContent = "";
+      deploymentVenueTrigger.focus();
+    });
+    option.addEventListener("keydown", (event) => {
+      const options = Array.from(deploymentVenueOptions.querySelectorAll('[role="option"]'));
+      const index = options.indexOf(option);
+      let nextIndex = null;
+      if (event.key === "ArrowDown") nextIndex = Math.min(index + 1, options.length - 1);
+      if (event.key === "ArrowUp") nextIndex = Math.max(index - 1, 0);
+      if (event.key === "Home") nextIndex = 0;
+      if (event.key === "End") nextIndex = options.length - 1;
+      if (event.key === "Escape") {
+        setVenueListOpen(false);
+        deploymentVenueTrigger.focus();
+      }
+      if (nextIndex !== null) {
+        event.preventDefault();
+        options[nextIndex].focus();
+        options[nextIndex].scrollIntoView({ block: "nearest" });
+      }
+    });
+    deploymentVenueOptions.append(option);
+  }
+
+  function addAreaPlaceholder() {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "booking-venue-option booking-option-placeholder";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "true");
+    option.dataset.placeholder = "true";
+    option.tabIndex = -1;
+    option.textContent = "Choose a deployment area";
+    option.addEventListener("click", () => {
+      deploymentArea.value = "";
+      deploymentAreaTriggerText.textContent = "Choose a deployment area";
+      deploymentAreaOptions.querySelectorAll('[role="option"]').forEach((item) => {
+        item.setAttribute("aria-selected", String(item === option));
+      });
+      setAreaListOpen(false);
+      updateVenueOptions(null);
+      deploymentAreaTrigger.focus();
+    });
+    option.addEventListener("keydown", (event) => handleListboxOptionKeydown(event, option, deploymentAreaOptions, setAreaListOpen, deploymentAreaTrigger));
+    deploymentAreaOptions.append(option);
+  }
+
+  function handleListboxOptionKeydown(event, option, list, setListOpen, trigger) {
+    const options = Array.from(list.querySelectorAll('[role="option"]'));
+    const index = options.indexOf(option);
+    let nextIndex = null;
+    if (event.key === "ArrowDown") nextIndex = Math.min(index + 1, options.length - 1);
+    if (event.key === "ArrowUp") nextIndex = Math.max(index - 1, 0);
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = options.length - 1;
+    if (event.key === "Escape") {
+      setListOpen(false);
+      trigger.focus();
+    }
+    if (nextIndex !== null) {
+      event.preventDefault();
+      options[nextIndex].focus();
+      options[nextIndex].scrollIntoView({ block: "nearest" });
+    }
+  }
+
+  function addAreaOption(area) {
+    const option = document.createElement("button");
+    option.type = "button";
+    option.className = "booking-venue-option";
+    option.setAttribute("role", "option");
+    option.setAttribute("aria-selected", "false");
+    option.tabIndex = -1;
+    option.textContent = area.label;
+    option.addEventListener("click", () => {
+      deploymentArea.value = area.id;
+      deploymentAreaTriggerText.textContent = area.label;
+      deploymentAreaOptions.querySelectorAll('[role="option"]').forEach((item) => {
+        item.setAttribute("aria-selected", String(item === option));
+      });
+      setAreaListOpen(false);
+      bookingStatus.textContent = "";
+      updateVenueOptions(area);
+      deploymentAreaTrigger.focus();
+    });
+    option.addEventListener("keydown", (event) => {
+      const options = Array.from(deploymentAreaOptions.querySelectorAll('[role="option"]'));
+      const index = options.indexOf(option);
+      let nextIndex = null;
+      if (event.key === "ArrowDown") nextIndex = Math.min(index + 1, options.length - 1);
+      if (event.key === "ArrowUp") nextIndex = Math.max(index - 1, 0);
+      if (event.key === "Home") nextIndex = 0;
+      if (event.key === "End") nextIndex = options.length - 1;
+      if (event.key === "Escape") {
+        setAreaListOpen(false);
+        deploymentAreaTrigger.focus();
+      }
+      if (nextIndex !== null) {
+        event.preventDefault();
+        options[nextIndex].focus();
+      }
+    });
+    deploymentAreaOptions.append(option);
+  }
+
+  function openBookingFlow(button) {
+    const card = button.closest(".event-card");
+    const type = button.dataset.bookingType;
+    bookingReturnFocus = button;
+    bookingTypeLabel.textContent = type === "group" ? "Group sign-up" : "Self sign-up";
+    bookingOpportunity.textContent = card.querySelector(".event-card__title")?.textContent.trim() || card.querySelector("h3")?.textContent.trim() || "Volunteer opportunity";
+    resetBookingStep();
+    bookingModal.classList.add("is-open");
+    bookingModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("has-event-modal");
+    bookingDialog.focus();
+  }
+
+  fetch("data/booking-venues.json")
+    .then((response) => {
+      if (!response.ok) throw new Error("Could not load booking venue data.");
+      return response.json();
+    })
+    .then((bookingData) => {
+      bookingAreas = bookingData.areas;
+      addAreaPlaceholder();
+      bookingAreas.forEach(addAreaOption);
+      deploymentAreaTrigger.disabled = false;
+    })
+    .catch(() => {
+      bookingDataLoadError = true;
+      deploymentAreaTriggerText.textContent = "Deployment areas unavailable";
+      bookingStatus.textContent = "We could not load the deployment areas. Please refresh the page and try again.";
+    });
+
+  function updateVenueOptions(selectedArea) {
+    deploymentVenue.value = "";
+    deploymentVenueOptions.replaceChildren();
+    bookingStatus.textContent = "";
+    setVenueTriggerLabel("Choose a venue");
+    setVenueListOpen(false);
+    selectedTaskCategory = null;
+    bookingCategoryGrid.replaceChildren();
+    bookingTaskSection.hidden = true;
+    bookingTaskList.replaceChildren();
+
+    if (!selectedArea) {
+      bookingVenueField.hidden = true;
+      continueBooking.disabled = true;
+      return;
+    }
+
+    bookingVenueField.hidden = false;
+    if (selectedArea.venueMode === "select") {
+      addVenueOption("", true);
+      selectedArea.venues.forEach((venue) => addVenueOption(venue));
+      continueBooking.disabled = true;
+    } else {
+      addVenueOption("", false);
+      addVenueOption(selectedArea.venues[0], true);
+      deploymentVenue.value = selectedArea.venues[0];
+      setVenueTriggerLabel(selectedArea.venues[0]);
+      continueBooking.disabled = false;
+    }
+  }
+
+  deploymentAreaTrigger.addEventListener("click", () => {
+    setAreaListOpen(deploymentAreaOptions.hidden, deploymentAreaOptions.hidden);
+  });
+  deploymentAreaTrigger.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setAreaListOpen(true, true);
+    }
+  });
+
+  deploymentVenueTrigger.addEventListener("click", () => {
+    setVenueListOpen(deploymentVenueOptions.hidden, deploymentVenueOptions.hidden);
+  });
+  deploymentVenueTrigger.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setVenueListOpen(true, true);
+      const options = deploymentVenueOptions.querySelectorAll('[role="option"]');
+      if (options.length) options[event.key === "ArrowDown" ? 0 : options.length - 1].focus();
+    }
+  });
+
+  signupButtons.forEach((button) => button.addEventListener("click", () => openBookingFlow(button)));
+  bookingBack.addEventListener("click", () => {
+    setBookingStep(1);
+    bookingStatus.textContent = "";
+  });
+  document.querySelector("#closeBookingModal").addEventListener("click", closeBookingFlow);
+  document.querySelector("#closeBookingModalFooter").addEventListener("click", closeBookingFlow);
+  bookingModal.addEventListener("click", (event) => {
+    if (event.target === bookingModal) closeBookingFlow();
+  });
+  continueBooking.addEventListener("click", () => {
+    const selectedArea = bookingAreas.find((area) => area.id === deploymentArea.value);
+    if (currentBookingStep === 1) {
+      if (!selectedArea || !deploymentVenue.value) return;
+      selectedTaskCategory = null;
+      renderTaskCategories(selectedArea);
+      continueBooking.disabled = true;
+      setBookingStep(2);
+      bookingStatus.textContent = "Choose a task category to review its volunteer roles and slot counts.";
+      bookingCategoryGrid.querySelector("button")?.focus();
+      return;
+    }
+    if (currentBookingStep === 2 && selectedTaskCategory) {
+      bookingStatus.textContent = "Step 2 complete. The next registration step will be added later.";
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!bookingModal.classList.contains("is-open")) return;
+    if (event.key === "Escape") closeBookingFlow();
+    if (event.key === "Tab") {
+      const focusable = Array.from(bookingModal.querySelectorAll("button:not([disabled]), select:not([disabled])"))
+        .filter((element) => element.tabIndex >= 0 && !element.closest("[hidden]"));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+  });
+}
+
 const calendarElement = document.querySelector("#calendar");
 
 if (calendarElement) {

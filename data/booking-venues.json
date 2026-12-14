@@ -1,0 +1,262 @@
+﻿{
+    "areas":  [
+                  {
+                      "id":  "sports-venues",
+                      "label":  "Sports Venues",
+                      "venueMode":  "select",
+                      "taskCategories":  [
+                          { "id": "media-relations", "label": "Media Relations", "icon": "megaphone", "tasks": [
+                              { "name": "Media Relations Officer", "slots": 40 },
+                              { "name": "Videographer", "slots": 80 },
+                              { "name": "Photographer", "slots": 80 },
+                              { "name": "Livestream Operator", "slots": 55 },
+                              { "name": "Camera Operator", "slots": 80 },
+                              { "name": "Scorer", "slots": 80 }
+                          ] },
+                          { "id": "athlete-services", "label": "Athlete Services / Sports-Related", "icon": "trophy", "tasks": [
+                              { "name": "Athlete's Services", "slots": 330 },
+                              { "name": "Competition Areas", "slots": 330 },
+                              { "name": "Training Areas", "slots": 330 },
+                              { "name": "Hydration Station", "slots": 55 }
+                          ] },
+                          { "id": "maintenance-sanitation", "label": "Maintenance and Sanitation", "icon": "broom", "tasks": [
+                              { "name": "Eco Warrior", "slots": 80 },
+                              { "name": "TUPAD Member", "slots": 200 }
+                          ] },
+                          { "id": "hospitality-management", "label": "Hospitality Management", "icon": "hospitality", "tasks": [
+                              { "name": "Usher", "slots": 990 },
+                              { "name": "VIP Usher", "slots": 330 },
+                              { "name": "Ceremonies and Awards Usher", "slots": 385 },
+                              { "name": "QMC Usher", "slots": 70 },
+                              { "name": "Amoranto Marshall", "slots": 54 }
+                          ] },
+                          { "id": "helpdesk", "label": "Helpdesk", "icon": "headset", "tasks": [
+                              { "name": "Info/Assistance Desk Personnel", "slots": 210 },
+                              { "name": "Venue Digital Operation", "slots": 118 },
+                              { "name": "Deployment and Logistics Coordinator", "slots": 180 }
+                          ] }
+                      ],
+                      "venues":  [
+                                     "ADMU - Blue Eagle Gym",
+                                     "ADMU - Formation Learning Center",
+                                     "ADMU - Gate 3 Field",
+                                     "ADMU - Moro Lorenzo Football Field",
+                                     "ADMU - Ocampo Field",
+                                     "ADMU Ateneo High School Covered Courts",
+                                     "ADMU High School Football Field",
+                                     "Amoranto Sports Complex Arena",
+                                     "Amoranto Sports Complex Football Field",
+                                     "Amoranto Sports Complex Swimming Pool",
+                                     "Ayala Malls Fairview Terraces Activity Center",
+                                     "Circulo Verde Field",
+                                     "Claret School of Quezon City Football Field",
+                                     "Claret School of Quezon City Gymnasium",
+                                     "DENR Central Office Covered Court",
+                                     "Elements at Eton Centros - Events Place",
+                                     "FEU Diliman Football Field",
+                                     "Fisher Mall Q. Ave.",
+                                     "Gateway Mall 2 Activity Center",
+                                     "Neopolitan Fairview Open Lot",
+                                     "QC City Hall M.I.C.E. Center Exhibit Hall",
+                                     "QC Science HS Auditorium",
+                                     "QMC Indoor Futsal Court",
+                                     "QMC Liwasang Aurora",
+                                     "QMC Pickleball Court",
+                                     "QMC Skate Park",
+                                     "QMC Sports Facility 1",
+                                     "QMC Sports Facility 2",
+                                     "QMC Tennis Courts",
+                                     "Quezon City D2 Gymnasium MRB Gym",
+                                     "Quezon City Hall M.I.C.E. Theater",
+                                     "Robinsons Magnolia The Atrium",
+                                     "SM Fairview Activity Center",
+                                     "SM North EDSA - Event Center",
+                                     "SM North EDSA - The Block Atrium",
+                                     "Smart Araneta Coliseum",
+                                     "St. Bridget School School Gymnasium",
+                                     "UP - Bahay ng Alumni",
+                                     "UP - CHK Gym (Ylanan Hall)",
+                                     "UP - Epsilon Chi Center",
+                                     "UP - New Tennis Court",
+                                     "UP - Old Tennis Court",
+                                     "UP - Track Oval",
+                                     "UP - University Avenue Open Fields",
+                                     "UP - UPIS Covered Court",
+                                     "UP Baseball Field",
+                                     "UP Football Field",
+                                     "UP Sunken Garden",
+                                     "UP Varsity Training Center Gym",
+                                     "UST Angelicum College School Gymnasium"
+                                 ]
+                  },
+                  {
+                      "id":  "accommodation-establishments",
+                      "label":  "Accommodation Establishments",
+                      "venueMode":  "select",
+                      "taskCategories":  [
+                          { "id": "logistics", "label": "Logistics", "icon": "logistics", "tasks": [
+                              { "name": "Transport Coordinator", "slots": 450 }
+                          ] },
+                          { "id": "child-protection", "label": "Child Protection and Safety", "icon": "safety", "tasks": [
+                              { "name": "Child Protection and Safety Officer", "slots": 80 }
+                          ] },
+                          { "id": "helpdesk", "label": "Helpdesk", "icon": "headset", "tasks": [
+                              { "name": "Info/Assistance Desk Personnel", "slots": 390 }
+                          ] }
+                      ],
+                      "venues":  [
+                                     "ACL Suites (C.O.I. Realty Corporation)",
+                                     "Alino Hotel",
+                                     "Ambianza Apartelle",
+                                     "Ardenhills Suites Corporation",
+                                     "Astrotel - Novaliches (Downie Inn, Inc)",
+                                     "Astrotel - Silver Meadows Corp.",
+                                     "Axiaa Hotel",
+                                     "B Hotel Quezon City",
+                                     "Brentwood Suites and Cafe Elements",
+                                     "Camelot Hotel (L \u0026 B International Tourist Hotel Inc)",
+                                     "Citadine Roces (JG Jinmen Leisures Corporation)",
+                                     "Cocoon Boutique Hotel",
+                                     "Dormitos Building (5A2J INC.) / Dormitos Corporations",
+                                     "Dreamworld Hotel",
+                                     "Eurotel North EDSA",
+                                     "Eurotel Vivaldi Araneta",
+                                     "F+G Hotels (JFG Hospitality INC)",
+                                     "Fersal Hotel (Kalayaan)",
+                                     "Fersal Hotel (Malakas)",
+                                     "Fersal P. Tuazon Hotel",
+                                     "Go Hotels North EDSA",
+                                     "Great Eastern Hotel INC",
+                                     "H+ Hotels",
+                                     "Harolds Hotel Quezon City",
+                                     "HIVE Hotel (Dreamventures Property Management Corporation)",
+                                     "Hop Inn - Tomas Morato",
+                                     "Hop Inn Hotel North EDSA",
+                                     "Hotel Dream World Cubao",
+                                     "Hotel SOGO - Aurora Cubao (Great Creator Realty Inc)",
+                                     "Hotel SOGO - EDSA Cubao (2nd Inn Inc)",
+                                     "Hotel SOGO - Fairview (Brentwood Inc.)",
+                                     "Hotel SOGO - Novaliches Proper Branch",
+                                     "Hotel SOGO - Quezon Avenue (SOGO Daily Inc)",
+                                     "Hotel SOGO - Timog Ave.",
+                                     "Hotel SOGO - Timog Ave. 2 (Brentwood Inn Inc)",
+                                     "Hotel SOGO Banawe",
+                                     "Hotel SOGO Mindanao",
+                                     "Hotel SOGO North EDSA",
+                                     "Hotel99 Inc.",
+                                     "Ibis Styles Manila - Araneta City",
+                                     "JLux Hotel",
+                                     "La Breza Hotel",
+                                     "Luxent Hotel",
+                                     "Madison 101 Inc.",
+                                     "Maria CMC Place",
+                                     "MC Hotel (Maxmullier Inc.)",
+                                     "Microtel by Wyndham UP Technohub",
+                                     "Nice Hotel - Aurora Cubao (Blue Mica, Inc)",
+                                     "Nice Hotel - North EDSA (Purplesky INC)",
+                                     "Novotel Manila Araneta City",
+                                     "Paradise Hotel OPC",
+                                     "Park Inn by Radisson North EDSA",
+                                     "Park Vil-La Apartelle",
+                                     "Privato Hotel",
+                                     "Red Hotel",
+                                     "Red Planet - Aurora Cubao",
+                                     "Red Planet Timog",
+                                     "Robbinsdale Development Corporation",
+                                     "Royale Parc Inn and Suites",
+                                     "Seda Vertis North",
+                                     "Sequoia Hotel",
+                                     "Sir Williams Hotel",
+                                     "Sotogrande Katipunan Hotel INC",
+                                     "SotoGrande Neopolitan Hotel Inc.",
+                                     "Spring Hotel",
+                                     "Summit Hotel (Robinsons Land Corporation)",
+                                     "The Studio 87 Residences (Asiarich Venture Corporations)",
+                                     "The Studio 89 Residences",
+                                     "The Tribute Hotel Inc.",
+                                     "Verjandel Hotel",
+                                     "Vista Hotel (Amb. Alc Holdings and Management Corporation)",
+                                     "VS Hotel",
+                                     "Winter Hotel (Winter Autumn Summer Spring Hotel Corp.)",
+                                     "Wow Budget Hotel"
+                                 ]
+                  },
+                  {
+                      "id":  "helpdesk-command-center",
+                      "label":  "Helpdesk Command Center",
+                      "venueMode":  "fixed",
+                      "taskCategories":  [
+                          { "id": "helpdesk", "label": "Helpdesk", "icon": "headset", "tasks": [
+                              { "name": "Mobile Technical Support Rover", "slots": 10 },
+                              { "name": "Hotline and Helpdesk Management", "slots": 40 },
+                              { "name": "Command Center and Incident Documentation", "slots": 10 },
+                              { "name": "Training and User Onboarding", "slots": 10 }
+                          ] },
+                          { "id": "logistics", "label": "Logistics", "icon": "logistics", "tasks": [
+                              { "name": "Volunteer Scheduling / Logistics", "slots": 4 }
+                          ] }
+                      ],
+                      "venues":  [
+                                     "M.I.C.E Center"
+                                 ]
+                  },
+                  {
+                      "id":  "media-quarters",
+                      "label":  "Media Quarters",
+                      "venueMode":  "fixed",
+                      "taskCategories":  [
+                          { "id": "media-relations", "label": "Media Relations", "icon": "megaphone", "tasks": [
+                              { "name": "Content and Notification", "slots": 10 },
+                              { "name": "Social Media / Content Creator", "slots": 100 },
+                              { "name": "Segment Producer", "slots": 5 },
+                              { "name": "Administrative Staff for Media Center", "slots": 20 },
+                              { "name": "Game Update Show (GUS) Producer", "slots": 2 },
+                              { "name": "GUS Writer", "slots": 2 },
+                              { "name": "GUS Production Assistant", "slots": 4 },
+                              { "name": "GUS Camera Operator", "slots": 4 },
+                              { "name": "GUS Guest Coordinator", "slots": 2 },
+                              { "name": "GUS Livestreamer", "slots": 4 }
+                          ] },
+                          { "id": "helpdesk", "label": "Helpdesk", "icon": "headset", "tasks": [
+                              { "name": "Public Information Announcer", "slots": 8 }
+                          ] }
+                      ],
+                      "venues":  [
+                                     "M.I.C.E Center"
+                                 ]
+                  },
+                  {
+                      "id":  "urban-village",
+                      "label":  "Urban Village",
+                      "venueMode":  "fixed",
+                      "taskCategories":  [
+                          { "id": "merchant-assistance", "label": "Merchant Assistance", "icon": "store", "tasks": [
+                              { "name": "Merchant Assistants and Monitors", "slots": 96 }
+                          ] },
+                          { "id": "hospitality-management", "label": "Hospitality Management", "icon": "hospitality", "tasks": [
+                              { "name": "City Tour and Documentation Assistants", "slots": 196 }
+                          ] }
+                      ],
+                      "venues":  [
+                                     "Quezon Memorial Circle"
+                                 ]
+                  },
+                  {
+                      "id":  "logistic-area",
+                      "label":  "Logistic Area",
+                      "venueMode":  "fixed",
+                      "taskCategories":  [
+                          { "id": "logistics", "label": "Logistics", "icon": "logistics", "tasks": [
+                              { "name": "Food Distribution Assistants", "slots": 546 },
+                              { "name": "Food Safety and Assurance", "slots": 880 }
+                          ] },
+                          { "id": "supply-management", "label": "Supply Management", "icon": "supply", "tasks": [
+                              { "name": "Supply Managers and Assistants", "slots": 30 }
+                          ] }
+                      ],
+                      "venues":  [
+                                     "TBA"
+                                 ]
+                  }
+              ]
+}

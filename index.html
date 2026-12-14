@@ -193,7 +193,10 @@
                 <p class="event-card__meta"><img src="assets/4ab05.svg" alt="">View all dates</p>
                 <p class="event-card__meta"><img src="assets/18471.svg" alt="">99 volunteer spots</p>
               </div>
-              <a class="event-card__link" href="#contact">More Info <img src="assets/7f9de.svg" alt=""></a>
+              <div class="event-card__actions">
+                <button class="event-card__signup event-card__signup--self" type="button" data-booking-type="self">Sign Up for Self</button>
+                <button class="event-card__signup event-card__signup--group" type="button" data-booking-type="group">Sign Up for Group</button>
+              </div>
             </article>
             <article class="event-card" data-program="ecosulong">
               <img class="event-card__poster" src="assets/51241.png" alt="Bayanihang QC volunteer opportunity poster">
@@ -205,7 +208,10 @@
                 <p class="event-card__meta"><img src="assets/4ab05.svg" alt="">View all dates</p>
                 <p class="event-card__meta"><img src="assets/18471.svg" alt="">Volunteer spots available</p>
               </div>
-              <a class="event-card__link" href="#contact">More Info <img src="assets/7f9de.svg" alt=""></a>
+              <div class="event-card__actions">
+                <button class="event-card__signup event-card__signup--self" type="button" data-booking-type="self">Sign Up for Self</button>
+                <button class="event-card__signup event-card__signup--group" type="button" data-booking-type="group">Sign Up for Group</button>
+              </div>
             </article>
             <article class="event-card" data-program="edukaksyon">
               <img class="event-card__poster" src="assets/51241.png" alt="Bayanihang QC volunteer opportunity poster">
@@ -217,7 +223,10 @@
                 <p class="event-card__meta"><img src="assets/4ab05.svg" alt="">View all dates</p>
                 <p class="event-card__meta"><img src="assets/18471.svg" alt="">Volunteer spots available</p>
               </div>
-              <a class="event-card__link" href="#contact">More Info <img src="assets/7f9de.svg" alt=""></a>
+              <div class="event-card__actions">
+                <button class="event-card__signup event-card__signup--self" type="button" data-booking-type="self">Sign Up for Self</button>
+                <button class="event-card__signup event-card__signup--group" type="button" data-booking-type="group">Sign Up for Group</button>
+              </div>
             </article>
             <article class="event-card" data-program="siglaro">
               <img class="event-card__poster" src="assets/51241.png" alt="Bayanihang QC volunteer opportunity poster">
@@ -229,12 +238,75 @@
                 <p class="event-card__meta"><img src="assets/4ab05.svg" alt="">View all dates</p>
                 <p class="event-card__meta"><img src="assets/18471.svg" alt="">Volunteer spots available</p>
               </div>
-              <a class="event-card__link" href="#contact">More Info <img src="assets/7f9de.svg" alt=""></a>
+              <div class="event-card__actions">
+                <button class="event-card__signup event-card__signup--self" type="button" data-booking-type="self">Sign Up for Self</button>
+                <button class="event-card__signup event-card__signup--group" type="button" data-booking-type="group">Sign Up for Group</button>
+              </div>
             </article>
           </div>
           <a class="button button--blue opportunities__more" href="#contact">More Volunteer Opportunities</a>
         </div>
       </section>
+
+      <div class="event-modal booking-modal" id="bookingModal" aria-hidden="true">
+        <section class="event-modal__dialog booking-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle" aria-describedby="bookingOpportunity" tabindex="-1">
+          <button class="event-modal__close" id="closeBookingModal" type="button" aria-label="Close sign-up">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <p class="booking-modal__type" id="bookingTypeLabel">Self sign-up</p>
+          <h2 id="bookingModalTitle">Palarong Pambansa 2027 - Volunteer Registration</h2>
+          <p class="booking-modal__opportunity" id="bookingOpportunity"></p>
+          <nav class="booking-stepper" aria-label="Volunteer registration steps">
+            <ol>
+              <li class="is-current" aria-current="step" data-step="1"><span>1</span><small>Deployment</small></li>
+              <li data-step="2"><span>2</span><small>Task Category</small></li>
+              <li data-step="3"><span>3</span><small>Step 3</small></li>
+              <li data-step="4"><span>4</span><small>Step 4</small></li>
+              <li data-step="5"><span>5</span><small>Step 5</small></li>
+              <li data-step="6"><span>6</span><small>Step 6</small></li>
+              <li data-step="7"><span>7</span><small>Step 7</small></li>
+            </ol>
+          </nav>
+          <div class="booking-step-panel" id="bookingStepOne">
+          <div class="booking-form">
+            <div class="booking-area-field">
+              <label id="deploymentAreaLabel" for="deploymentAreaTrigger">Primary Deployment Area</label>
+              <input id="deploymentArea" type="hidden" value="">
+              <button class="booking-venue-trigger" id="deploymentAreaTrigger" type="button" aria-labelledby="deploymentAreaLabel deploymentAreaTriggerText" aria-haspopup="listbox" aria-expanded="false" aria-controls="deploymentAreaOptions" disabled>
+                <span id="deploymentAreaTriggerText">Loading deployment areas...</span><span aria-hidden="true">▾</span>
+              </button>
+              <div class="booking-venue-list booking-area-list" id="deploymentAreaOptions" role="listbox" aria-labelledby="deploymentAreaLabel" tabindex="-1" hidden></div>
+            </div>
+            <div class="booking-venue-field" id="bookingVenueField" hidden>
+              <label id="deploymentVenueLabel">Venue</label>
+              <input id="deploymentVenue" type="hidden" value="">
+              <button class="booking-venue-trigger" id="deploymentVenueTrigger" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="deploymentVenueOptions">Choose a venue <span aria-hidden="true">▾</span></button>
+              <div class="booking-venue-list" id="deploymentVenueOptions" role="listbox" aria-labelledby="deploymentVenueLabel" tabindex="-1" hidden></div>
+            </div>
+          </div>
+          </div>
+          <section class="booking-step-panel booking-step-two" id="bookingStepTwo" aria-labelledby="bookingCategoryHeading" hidden>
+            <div class="booking-step-two__categories">
+              <div class="booking-step-two__heading">
+                <h3 id="bookingCategoryHeading">Select Task Category</h3>
+                <p>Choose a category to see the specific volunteer tasks and available slots.</p>
+              </div>
+              <div class="booking-category-grid" id="bookingCategoryGrid" role="group" aria-label="Task categories"></div>
+            </div>
+            <section class="booking-task-section" id="bookingTaskSection" aria-labelledby="bookingTaskHeading" hidden>
+              <p class="booking-task-section__eyebrow">Specific Tasks For</p>
+              <h3 id="bookingTaskHeading"></h3>
+              <div class="booking-task-list" id="bookingTaskList"></div>
+            </section>
+          </section>
+          <p class="booking-modal__status" id="bookingStatus" role="status" aria-live="polite"></p>
+          <div class="event-modal__actions">
+            <button class="button button--blue event-modal__dismiss" id="closeBookingModalFooter" type="button">Close</button>
+            <button class="button button--blue booking-back" id="bookingBack" type="button" hidden>Back</button>
+            <button class="button button--orange" id="continueBooking" type="button" disabled>Continue</button>
+          </div>
+        </section>
+      </div>
 
       <section class="how-to section-pad">
         <img class="section-glow section-glow--mint" src="assets/b6ebf.svg" alt="">
