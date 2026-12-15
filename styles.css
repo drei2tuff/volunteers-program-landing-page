@@ -2020,6 +2020,21 @@ button {
   line-height: 1.4;
 }
 
+.booking-volunteer-info__form-status {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid #c94a4a;
+  border-radius: 0 7px 7px 0;
+  background: #fff5f5;
+  color: #a93535;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.booking-volunteer-info__form-status:empty {
+  display: none;
+}
+
 .booking-volunteer-info__field--wide {
   grid-column: 1 / -1;
 }
@@ -2555,6 +2570,11 @@ button {
   .booking-group-member__delete {
     margin-right: auto;
   }
+
+  .booking-discard-confirmation__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
 }
 
 .booking-acknowledgment[hidden] {
@@ -2597,6 +2617,67 @@ button {
   color: #536779;
   font-size: 14px;
   line-height: 1.55;
+}
+
+.booking-discard-confirmation__dialog {
+  width: min(100%, 450px);
+  text-align: center;
+}
+
+.booking-discard-confirmation__icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: #fff2dc;
+  color: #d88718;
+}
+
+.booking-discard-confirmation__icon svg {
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.booking-discard-confirmation__dialog h3 {
+  margin: 0 0 10px;
+  color: #203b54;
+  font-size: 19px;
+}
+
+.booking-discard-confirmation__dialog p {
+  margin: 0 0 20px;
+}
+
+.booking-discard-confirmation__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.booking-discard-confirmation__actions .button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.booking-discard-confirmation__discard {
+  border: 1px solid #d68686;
+  background: #fff7f7;
+  color: #b43b3b;
+}
+
+.booking-discard-confirmation__discard:hover {
+  border-color: #c66b6b;
+  background: #ffefef;
 }
 
 .booking-step-two__heading p {
