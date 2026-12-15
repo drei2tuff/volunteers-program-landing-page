@@ -258,16 +258,17 @@
           <p class="booking-modal__opportunity" id="bookingOpportunity"></p>
           <nav class="booking-stepper" aria-label="Volunteer registration steps">
             <ol>
-              <li class="is-current" aria-current="step" data-step="1"><span>1</span><small>Deployment</small></li>
-              <li data-step="2"><span>2</span><small>Task Category</small></li>
-              <li data-step="3"><span>3</span><small>Step 3</small></li>
-              <li data-step="4"><span>4</span><small>Step 4</small></li>
-              <li data-step="5"><span>5</span><small>Step 5</small></li>
-              <li data-step="6"><span>6</span><small>Step 6</small></li>
-              <li data-step="7"><span>7</span><small>Step 7</small></li>
+              <li class="is-current" aria-current="step" data-step="1"><span>1</span><small>Primary Deployment Area and Venue</small></li>
+              <li data-step="2"><span>2</span><small>Primary Task Category</small></li>
+              <li data-step="3"><span>3</span><small>Secondary Deployment Area and Venue</small></li>
+              <li data-step="4"><span>4</span><small>Secondary Task Category</small></li>
+              <li data-step="5"><span>5</span><small>Shift/Schedule</small></li>
+              <li data-step="6"><span>6</span><small>Volunteer Information</small></li>
+              <li data-step="7"><span>7</span><small>Review and Submit</small></li>
             </ol>
           </nav>
-          <div class="booking-step-panel" id="bookingStepOne">
+          <div class="booking-step-panel" id="bookingStepOne" aria-labelledby="bookingDeploymentHeading">
+          <h3 class="booking-deployment-heading" id="bookingDeploymentHeading">Primary Deployment Area and Venue</h3>
           <div class="booking-form">
             <div class="booking-area-field">
               <label id="deploymentAreaLabel" for="deploymentAreaTrigger">Primary Deployment Area</label>
@@ -288,8 +289,8 @@
           <section class="booking-step-panel booking-step-two" id="bookingStepTwo" aria-labelledby="bookingCategoryHeading" hidden>
             <div class="booking-step-two__categories">
               <div class="booking-step-two__heading">
-                <h3 id="bookingCategoryHeading">Select Task Category</h3>
-                <p>Choose a category to see the specific volunteer tasks and available slots.</p>
+                <h3 id="bookingCategoryHeading">Task Category</h3>
+                <p>Below are the available category for this task. Click a category to see the specific volunteer tasks</p>
               </div>
               <div class="booking-category-grid" id="bookingCategoryGrid" role="group" aria-label="Task categories"></div>
             </div>
@@ -299,11 +300,93 @@
               <div class="booking-task-list" id="bookingTaskList"></div>
             </section>
           </section>
+          <section class="booking-step-panel booking-shift-step" id="bookingStepFive" aria-labelledby="bookingShiftHeading" hidden>
+            <h3 class="booking-deployment-heading" id="bookingShiftHeading">Shift/Schedule</h3>
+            <div class="booking-shift-summary" aria-live="polite">
+              <div><span>Selected Shifts</span><strong id="selectedShiftCount">0</strong></div>
+              <div><span>Volunteer Hours</span><strong><span id="selectedVolunteerHours">0</span> of <span id="requiredVolunteerHours">42</span> Hours</strong></div>
+              <div><span>Remaining Hours</span><strong><span id="remainingVolunteerHours">42</span> Hours</strong></div>
+              <div class="booking-shift-progress-row">
+                <div class="booking-shift-progress" role="progressbar" aria-label="Volunteer hours completed" aria-valuemin="0" aria-valuemax="42" aria-valuenow="0">
+                  <span id="bookingShiftProgress"></span>
+                </div>
+                <strong id="bookingShiftPercentage">0%</strong>
+              </div>
+            </div>
+            <p class="booking-shift-note">Select at least 7 shifts (42 hours) and up to 2 per day.</p>
+            <div class="booking-shift-layout">
+              <section class="booking-shift-calendar" aria-label="Event calendar">
+                <div class="booking-shift-calendar__header">
+                  <button type="button" id="bookingCalendarPrevious" aria-label="Previous month">‹</button>
+                  <h4 id="bookingCalendarMonth">May 2027</h4>
+                  <button type="button" id="bookingCalendarNext" aria-label="Next month">›</button>
+                </div>
+                <div class="booking-shift-calendar__weekdays" aria-hidden="true">
+                  <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+                </div>
+                <div class="booking-shift-calendar__days" id="bookingCalendarDays" role="group" aria-label="Select an event date"></div>
+              </section>
+              <section class="booking-shift-options" aria-labelledby="bookingShiftDateHeading">
+                <h4 id="bookingShiftDateHeading">Shifts for May 21</h4>
+                <div id="bookingShiftList" class="booking-shift-options__list"></div>
+              </section>
+            </div>
+          </section>
+          <section class="booking-step-panel booking-volunteer-info" id="bookingStepSix" aria-labelledby="bookingStepSixHeading" hidden>
+            <h3 class="booking-deployment-heading" id="bookingStepSixHeading" tabindex="-1">Volunteer Profile</h3>
+            <form class="booking-volunteer-info__form" id="bookingVolunteerForm">
+              <section class="booking-volunteer-info__group" aria-labelledby="bookingBasicInfoHeading">
+                <header class="booking-volunteer-info__group-heading">
+                  <span class="booking-volunteer-info__icon booking-volunteer-info__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.2"></circle><path d="M5.5 19c.7-3.1 3-4.8 6.5-4.8s5.8 1.7 6.5 4.8M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19Z"></path></svg></span>
+                  <span><h4 id="bookingBasicInfoHeading">Basic Information</h4><small>Personal details for your volunteer profile</small></span>
+                </header>
+                <div class="booking-volunteer-info__grid">
+                <label class="booking-volunteer-info__field">First Name<input name="firstName" type="text" autocomplete="given-name" aria-describedby="bookingFirstNameError" required><small class="booking-volunteer-info__error" id="bookingFirstNameError" aria-live="polite" hidden>Use letters only. Spaces, hyphens, apostrophes, and periods are allowed.</small></label>
+                <label class="booking-volunteer-info__field">Last Name<input name="lastName" type="text" autocomplete="family-name" aria-describedby="bookingLastNameError" required><small class="booking-volunteer-info__error" id="bookingLastNameError" aria-live="polite" hidden>Use letters only. Spaces, hyphens, apostrophes, and periods are allowed.</small></label>
+                <label class="booking-volunteer-info__field">Nickname<input name="nickname" type="text" autocomplete="nickname" required></label>
+                <label class="booking-volunteer-info__field">Age<input name="age" type="number" min="1" max="120" inputmode="numeric" required></label>
+                </div>
+              </section>
+              <section class="booking-volunteer-info__group" aria-labelledby="bookingContactInfoHeading">
+                <header class="booking-volunteer-info__group-heading">
+                  <span class="booking-volunteer-info__icon booking-volunteer-info__icon--green" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.5h3l1.5 4-2 1.5a15 15 0 0 0 5.5 5.5l1.5-2 4 1.5v3c0 1.1-.9 2-2 2C10 19 5 14 5 5.5c0-1.1.9-2 2-2Z"></path></svg></span>
+                  <span><h4 id="bookingContactInfoHeading">Contact Information</h4><small>Your contact and address details</small></span>
+                </header>
+                <div class="booking-volunteer-info__grid booking-volunteer-info__grid--contact">
+                <label class="booking-volunteer-info__field">Contact Number<input name="contactNumber" type="tel" autocomplete="tel" aria-describedby="bookingContactNumberError" required><small class="booking-volunteer-info__error" id="bookingContactNumberError" aria-live="polite" hidden>Enter a valid phone number using digits only, with an optional +, spaces, parentheses, or hyphens.</small></label>
+                <label class="booking-volunteer-info__field">Email Address<input name="email" type="email" autocomplete="email" required></label>
+                <label class="booking-volunteer-info__field booking-volunteer-info__field--wide">Address<input name="address" type="text" autocomplete="street-address" required></label>
+                </div>
+              </section>
+              <section class="booking-volunteer-info__group" aria-labelledby="bookingEmergencyHeading">
+                <header class="booking-volunteer-info__group-heading">
+                  <span class="booking-volunteer-info__icon booking-volunteer-info__icon--orange" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 21 19H3L12 3Z"></path><path d="M12 9v4m0 3h.01"></path></svg></span>
+                  <span><h4 id="bookingEmergencyHeading">Emergency Contact</h4><small>Someone we can reach if needed</small></span>
+                </header>
+                <div class="booking-volunteer-info__grid booking-volunteer-info__grid--emergency">
+                <label class="booking-volunteer-info__field">Emergency Contact (Full Name)<input name="emergencyContactName" type="text" aria-describedby="bookingEmergencyNameError" required><small class="booking-volunteer-info__error" id="bookingEmergencyNameError" aria-live="polite" hidden>Use letters only. Spaces, hyphens, apostrophes, and periods are allowed.</small></label>
+                <label class="booking-volunteer-info__field">Emergency Contact Number<input name="emergencyContactNumber" type="tel" aria-describedby="bookingEmergencyNumberError" required><small class="booking-volunteer-info__error" id="bookingEmergencyNumberError" aria-live="polite" hidden>Enter a valid phone number using digits only, with an optional +, spaces, parentheses, or hyphens.</small></label>
+                <label class="booking-volunteer-info__field booking-volunteer-info__field--wide">Emergency Contact Address<input name="emergencyContactAddress" type="text" required></label>
+                </div>
+              </section>
+            </form>
+          </section>
+          <section class="booking-step-panel booking-review" id="bookingStepSeven" aria-labelledby="bookingStepSevenHeading" hidden>
+            <h3 class="booking-deployment-heading" id="bookingStepSevenHeading" tabindex="-1">Review and Submit</h3>
+            <p class="booking-review__intro">Review your deployment, schedule, and volunteer information before submitting.</p>
+            <div class="booking-review__summary" id="bookingReviewSummary"></div>
+          </section>
           <p class="booking-modal__status" id="bookingStatus" role="status" aria-live="polite"></p>
           <div class="event-modal__actions">
-            <button class="button button--blue event-modal__dismiss" id="closeBookingModalFooter" type="button">Close</button>
             <button class="button button--blue booking-back" id="bookingBack" type="button" hidden>Back</button>
             <button class="button button--orange" id="continueBooking" type="button" disabled>Continue</button>
+          </div>
+          <div class="booking-acknowledgment" id="bookingScheduleAcknowledgment" aria-hidden="true" hidden>
+            <section class="booking-acknowledgment__dialog" role="alertdialog" aria-modal="true" aria-labelledby="bookingScheduleAcknowledgmentTitle" aria-describedby="bookingScheduleAcknowledgmentText">
+              <h3 id="bookingScheduleAcknowledgmentTitle">Please note</h3>
+              <p id="bookingScheduleAcknowledgmentText">Please be advised that all selections and preferences indicated in this application are subject to the assessment and final approval of the Palarong Pambansa 2027 Organizing Committee, which shall determine the final volunteer assignments based on operational requirements and event needs.</p>
+              <button class="button button--orange" id="bookingScheduleAcknowledgmentConfirm" type="button">I Understand</button>
+            </section>
           </div>
         </section>
       </div>

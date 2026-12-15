@@ -1,0 +1,25 @@
+{
+  "eventStart": "2027-05-21",
+  "eventEnd": "2027-05-30",
+  "requiredHours": 42,
+  "hoursPerShift": 6,
+  "maxShiftsPerDay": 2,
+  "availabilityIsSampleData": true,
+  "shifts": [
+    { "id": "morning", "name": "Morning Shift", "startTime": "4:30 AM", "endTime": "10:30 AM" },
+    { "id": "midday", "name": "Midday Shift", "startTime": "10:30 AM", "endTime": "4:30 PM" },
+    { "id": "night", "name": "Night Shift", "startTime": "4:30 PM", "endTime": "10:30 PM" }
+  ],
+  "dates": {
+    "2027-05-21": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-22": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-23": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-24": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-25": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-26": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-27": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-28": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-29": { "morning": 25, "midday": 10, "night": 25 },
+    "2027-05-30": { "morning": 25, "midday": 10, "night": 25 }
+  }
+}

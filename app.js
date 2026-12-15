@@ -138,6 +138,22 @@ if (bookingModal) {
   const bookingBack = document.querySelector("#bookingBack");
   const bookingStepOne = document.querySelector("#bookingStepOne");
   const bookingStepTwo = document.querySelector("#bookingStepTwo");
+  const bookingStepFive = document.querySelector("#bookingStepFive");
+  const bookingStepSix = document.querySelector("#bookingStepSix");
+  const bookingStepSeven = document.querySelector("#bookingStepSeven");
+  const bookingVolunteerForm = document.querySelector("#bookingVolunteerForm");
+  const bookingContactNumberInput = bookingVolunteerForm.elements.contactNumber;
+  const bookingContactNumberError = document.querySelector("#bookingContactNumberError");
+  const bookingReviewSummary = document.querySelector("#bookingReviewSummary");
+  const bookingCalendarDays = document.querySelector("#bookingCalendarDays");
+  const bookingCalendarMonth = document.querySelector("#bookingCalendarMonth");
+  const bookingCalendarPrevious = document.querySelector("#bookingCalendarPrevious");
+  const bookingCalendarNext = document.querySelector("#bookingCalendarNext");
+  const bookingShiftList = document.querySelector("#bookingShiftList");
+  const bookingShiftDateHeading = document.querySelector("#bookingShiftDateHeading");
+  const bookingScheduleAcknowledgment = document.querySelector("#bookingScheduleAcknowledgment");
+  const bookingScheduleAcknowledgmentConfirm = document.querySelector("#bookingScheduleAcknowledgmentConfirm");
+  const bookingModalDialog = bookingModal.querySelector(".booking-modal__dialog");
   const bookingStepperItems = Array.from(document.querySelectorAll(".booking-stepper [data-step]"));
   const bookingCategoryGrid = document.querySelector("#bookingCategoryGrid");
   const bookingTaskSection = document.querySelector("#bookingTaskSection");
@@ -149,6 +165,17 @@ if (bookingModal) {
   let bookingDataLoadError = false;
   let currentBookingStep = 1;
   let selectedTaskCategory = null;
+  let primaryDeploymentAreaId = "";
+  let primaryDeploymentVenueName = "";
+  let primaryTaskCategory = null;
+  let secondaryDeploymentAreaId = "";
+  let secondaryDeploymentVenueName = "";
+  let secondaryTaskCategory = null;
+  let shiftScheduleData = null;
+  let shiftScheduleLoadError = false;
+  let activeShiftDate = null;
+  let visibleShiftMonth = null;
+  const selectedShifts = new Set();
 
   const taskCategoryIcons = {
     megaphone: "M3 11 21 6v12L3 14v-3Zm4 4 2 6h4l-3-5.5M21 10v4",
@@ -162,6 +189,39 @@ if (bookingModal) {
     supply: "M3 7 8 4l5 3-5 3-5-3Zm8 0 5-3 5 3-5 3-5-3ZM3 7v6l5 3 5-3V7m0 0v6l5 3 3-2V7m-13 9v5l5 3 5-3v-5",
   };
 
+  function updateVolunteerFormValidity() {
+    const namePattern = /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u;
+    [
+      [bookingVolunteerForm.elements.firstName, document.querySelector("#bookingFirstNameError")],
+      [bookingVolunteerForm.elements.lastName, document.querySelector("#bookingLastNameError")],
+      [bookingVolunteerForm.elements.emergencyContactName, document.querySelector("#bookingEmergencyNameError")],
+    ].forEach(([input, error]) => {
+      const value = input.value.trim();
+      const invalidName = value.length > 0 && !namePattern.test(value);
+      input.setCustomValidity(invalidName ? "Use letters only. Spaces, hyphens, apostrophes, and periods are allowed." : "");
+      error.hidden = !invalidName;
+    });
+
+    const phonePattern = /^[0-9+()\s-]*$/;
+    [
+      [bookingContactNumberInput, bookingContactNumberError],
+      [bookingVolunteerForm.elements.emergencyContactNumber, document.querySelector("#bookingEmergencyNumberError")],
+    ].forEach(([input, error]) => {
+      const value = input.value.trim();
+      const digitCount = value.replace(/\D/g, "").length;
+      const invalidPhone = value.length > 0 && (!phonePattern.test(value) || digitCount < 7 || digitCount > 15);
+      input.setCustomValidity(invalidPhone ? "Enter a valid phone number using digits only, with an optional +, spaces, parentheses, or hyphens." : "");
+      error.hidden = !invalidPhone;
+    });
+
+    const complete = bookingVolunteerForm.checkValidity();
+    if (currentBookingStep === 6) continueBooking.disabled = !complete;
+    return complete;
+  }
+
+  bookingVolunteerForm.addEventListener("input", updateVolunteerFormValidity);
+  bookingVolunteerForm.addEventListener("change", updateVolunteerFormValidity);
+
   function closeBookingFlow() {
     bookingModal.classList.remove("is-open");
     bookingModal.setAttribute("aria-hidden", "true");
@@ -171,20 +231,43 @@ if (bookingModal) {
 
   function resetBookingStep() {
     deploymentArea.value = "";
+    primaryDeploymentAreaId = "";
+    primaryDeploymentVenueName = "";
+    primaryTaskCategory = null;
+    secondaryDeploymentAreaId = "";
+    secondaryDeploymentVenueName = "";
+    secondaryTaskCategory = null;
+    selectedShifts.clear();
+    activeShiftDate = null;
+    visibleShiftMonth = null;
+    bookingVolunteerForm.reset();
+    updateVolunteerFormValidity();
+    bookingReviewSummary.replaceChildren();
+    bookingScheduleAcknowledgment.hidden = true;
+    bookingScheduleAcknowledgment.setAttribute("aria-hidden", "true");
+    bookingModalDialog.classList.remove("is-acknowledgment-open");
+    updateShiftSummary();
+    document.querySelector("#bookingDeploymentHeading").textContent = "Primary Deployment Area and Venue";
+    document.querySelector("#deploymentAreaLabel").textContent = "Primary Deployment Area";
     deploymentAreaTriggerText.textContent = bookingDataLoadError ? "Deployment areas unavailable" : "Choose a deployment area";
     deploymentAreaTrigger.disabled = bookingDataLoadError || bookingAreas.length === 0;
     deploymentAreaOptions.querySelectorAll('[role="option"]').forEach((option) => {
+      option.removeAttribute("aria-disabled");
+      option.classList.remove("is-disabled");
       option.setAttribute("aria-selected", option.dataset.placeholder === "true" ? "true" : "false");
     });
     deploymentAreaOptions.hidden = true;
+    bookingModal.classList.remove("has-open-deployment-list");
     deploymentAreaTrigger.setAttribute("aria-expanded", "false");
     deploymentVenue.value = "";
     setVenueTriggerLabel("Choose a venue");
     deploymentVenueTrigger.setAttribute("aria-expanded", "false");
     deploymentVenueOptions.replaceChildren();
     deploymentVenueOptions.hidden = true;
+    bookingModal.classList.remove("has-open-deployment-list");
     bookingVenueField.hidden = true;
     continueBooking.disabled = true;
+    continueBooking.classList.remove("is-below-hour-target");
     selectedTaskCategory = null;
     bookingCategoryGrid.replaceChildren();
     bookingTaskSection.hidden = true;
@@ -197,9 +280,40 @@ if (bookingModal) {
 
   function setBookingStep(step) {
     currentBookingStep = step;
-    bookingStepOne.hidden = step !== 1;
-    bookingStepTwo.hidden = step !== 2;
+    bookingStepOne.hidden = step !== 1 && step !== 3;
+    bookingStepTwo.hidden = step !== 2 && step !== 4;
+    bookingStepFive.hidden = step !== 5;
+    bookingStepSix.hidden = step !== 6;
+    bookingStepSeven.hidden = step !== 7;
+    const activePanel = step === 1 || step === 3 ? bookingStepOne
+      : step === 2 || step === 4 ? bookingStepTwo
+        : step === 5 ? bookingStepFive
+          : step === 6 ? bookingStepSix
+            : bookingStepSeven;
+    if (bookingModal.classList.contains("is-open")) {
+      activePanel.classList.remove("is-entering");
+      void activePanel.offsetWidth;
+      activePanel.classList.add("is-entering");
+    }
     bookingBack.hidden = step === 1;
+    continueBooking.textContent = step === 6 ? "Review and Submit" : step === 7 ? "Submit Application" : "Continue";
+    if (step === 2 || step === 4) continueBooking.disabled = !selectedTaskCategory;
+    if (step === 5) {
+      continueBooking.disabled = shiftScheduleLoadError || !shiftScheduleData;
+      initializeShiftSchedule();
+    }
+    if (step !== 5) continueBooking.classList.remove("is-below-hour-target");
+    if (step === 6) continueBooking.disabled = !updateVolunteerFormValidity();
+    if (step === 7) continueBooking.disabled = false;
+    if (step === 1 || step === 3) {
+      const secondary = step === 3;
+      document.querySelector("#bookingDeploymentHeading").textContent = secondary
+        ? "Secondary Deployment Area and Venue"
+        : "Primary Deployment Area and Venue";
+      document.querySelector("#deploymentAreaLabel").textContent = secondary
+        ? "Secondary Deployment Area"
+        : "Primary Deployment Area";
+    }
     bookingStepperItems.forEach((item) => {
       const itemStep = Number(item.dataset.step);
       item.classList.toggle("is-current", itemStep === step);
@@ -207,6 +321,82 @@ if (bookingModal) {
       if (itemStep === step) item.setAttribute("aria-current", "step");
       else item.removeAttribute("aria-current");
     });
+  }
+
+  function addReviewField(parent, label, value) {
+    const field = document.createElement("div");
+    field.className = "booking-review__field";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const content = document.createElement("strong");
+    content.textContent = value || "—";
+    field.append(name, content);
+    parent.append(field);
+  }
+
+  function addReviewCard(title, fields, className = "") {
+    const card = document.createElement("section");
+    card.className = `booking-review__card ${className}`.trim();
+    const heading = document.createElement("h4");
+    heading.textContent = title;
+    const grid = document.createElement("div");
+    grid.className = "booking-review__grid";
+    fields.forEach(([label, value]) => addReviewField(grid, label, value));
+    card.append(heading, grid);
+    bookingReviewSummary.append(card);
+    return card;
+  }
+
+  function renderBookingReview() {
+    bookingReviewSummary.replaceChildren();
+    const primaryArea = bookingAreas.find((area) => area.id === primaryDeploymentAreaId);
+    const secondaryArea = bookingAreas.find((area) => area.id === secondaryDeploymentAreaId);
+    addReviewCard("Primary deployment", [
+      ["Area", primaryArea?.label],
+      ["Venue", primaryDeploymentVenueName],
+      ["Task category", primaryTaskCategory?.label],
+    ]);
+    addReviewCard("Secondary deployment", [
+      ["Area", secondaryArea?.label],
+      ["Venue", secondaryDeploymentVenueName],
+      ["Task category", secondaryTaskCategory?.label],
+    ]);
+
+    const shiftsCard = document.createElement("section");
+    shiftsCard.className = "booking-review__card booking-review__card--wide";
+    const shiftsHeading = document.createElement("h4");
+    shiftsHeading.textContent = `Selected shifts (${selectedShifts.size})`;
+    const shiftsList = document.createElement("ul");
+    shiftsList.className = "booking-review__shift-list";
+    Array.from(selectedShifts).sort((left, right) => {
+      const [leftDate, leftShiftId] = left.split("|");
+      const [rightDate, rightShiftId] = right.split("|");
+      if (leftDate !== rightDate) return leftDate.localeCompare(rightDate);
+      const shiftOrder = (id) => shiftScheduleData?.shifts.findIndex((shift) => shift.id === id) ?? 0;
+      return shiftOrder(leftShiftId) - shiftOrder(rightShiftId);
+    }).forEach((selection) => {
+      const [date, shiftId] = selection.split("|");
+      const shift = shiftScheduleData?.shifts.find((item) => item.id === shiftId);
+      const listItem = document.createElement("li");
+      listItem.textContent = `${formatShiftDate(date)} — ${shift?.name || shiftId}${shift ? ` (${shift.startTime}–${shift.endTime})` : ""}`;
+      shiftsList.append(listItem);
+    });
+    shiftsCard.append(shiftsHeading, shiftsList);
+    bookingReviewSummary.append(shiftsCard);
+
+    const details = new FormData(bookingVolunteerForm);
+    addReviewCard("Volunteer information", [
+      ["First name", details.get("firstName")],
+      ["Last name", details.get("lastName")],
+      ["Nickname", details.get("nickname")],
+      ["Age", details.get("age")],
+      ["Contact number", details.get("contactNumber")],
+      ["Email address", details.get("email")],
+      ["Address", details.get("address")],
+      ["Emergency contact", details.get("emergencyContactName")],
+      ["Emergency contact number", details.get("emergencyContactNumber")],
+      ["Emergency contact address", details.get("emergencyContactAddress")],
+    ], "booking-review__card--wide");
   }
 
   function createTaskCategoryIcon(iconName) {
@@ -238,26 +428,12 @@ if (bookingModal) {
       return;
     }
 
-    const largestSlotCount = Math.max(...category.tasks.map((task) => task.slots));
     category.tasks.forEach((task) => {
       const taskCard = document.createElement("article");
       taskCard.className = "booking-task-card";
       const taskName = document.createElement("h4");
       taskName.textContent = task.name;
-      const slotLabel = document.createElement("p");
-      slotLabel.className = "booking-task-card__slots";
-      slotLabel.textContent = `${task.slots} volunteer slots available`;
-      const progress = document.createElement("div");
-      progress.className = "booking-task-card__progress";
-      progress.setAttribute("role", "progressbar");
-      progress.setAttribute("aria-label", `${task.name}: relative number of available slots`);
-      progress.setAttribute("aria-valuemin", "0");
-      progress.setAttribute("aria-valuemax", String(largestSlotCount));
-      progress.setAttribute("aria-valuenow", String(task.slots));
-      const fill = document.createElement("span");
-      fill.style.width = `${Math.max(8, (task.slots / largestSlotCount) * 100)}%`;
-      progress.append(fill);
-      taskCard.append(taskName, slotLabel, progress);
+      taskCard.append(taskName);
       bookingTaskList.append(taskCard);
     });
   }
@@ -265,11 +441,11 @@ if (bookingModal) {
   function renderTaskCategories(area) {
     bookingCategoryGrid.replaceChildren();
     bookingTaskSection.hidden = false;
-    bookingTaskHeading.textContent = "Choose a task category";
+    bookingTaskHeading.textContent = "Task Category";
     bookingTaskList.replaceChildren();
     const taskPrompt = document.createElement("p");
     taskPrompt.className = "booking-task-empty";
-    taskPrompt.textContent = "Select a category to view its specific tasks and available slots.";
+    taskPrompt.textContent = "Click a category to see its specific volunteer tasks.";
     bookingTaskList.append(taskPrompt);
     const categories = area.taskCategories || [];
 
@@ -289,7 +465,6 @@ if (bookingModal) {
       card.addEventListener("click", () => {
         selectedTaskCategory = category;
         renderTaskCategories(area);
-        renderTaskList(category);
         continueBooking.disabled = false;
         bookingStatus.textContent = "";
       });
@@ -299,15 +474,181 @@ if (bookingModal) {
     if (selectedTaskCategory) renderTaskList(selectedTaskCategory);
   }
 
+  function getSelectedShiftCount(date) {
+    return Array.from(selectedShifts).filter((selection) => !date || selection.startsWith(`${date}|`)).length;
+  }
+
+  function updateShiftSummary() {
+    const selectedCount = selectedShifts.size;
+    const hours = selectedCount * (shiftScheduleData?.hoursPerShift || 6);
+    const requiredHours = shiftScheduleData?.requiredHours || 42;
+    const remainingHours = Math.max(requiredHours - hours, 0);
+    document.querySelector("#selectedShiftCount").textContent = String(selectedCount);
+    document.querySelector("#selectedVolunteerHours").textContent = String(hours);
+    document.querySelector("#requiredVolunteerHours").textContent = String(requiredHours);
+    document.querySelector("#remainingVolunteerHours").textContent = String(remainingHours);
+    const progress = document.querySelector(".booking-shift-progress");
+    const percentage = Math.min(100, Math.round((hours / requiredHours) * 100));
+    progress.setAttribute("aria-valuemax", String(requiredHours));
+    progress.setAttribute("aria-valuenow", String(Math.min(hours, requiredHours)));
+    progress.classList.toggle("is-complete", percentage === 100);
+    progress.setAttribute("aria-valuetext", `${percentage}% complete`);
+    document.querySelector("#bookingShiftProgress").style.width = `${percentage}%`;
+    document.querySelector("#bookingShiftPercentage").textContent = `${percentage}%`;
+    if (currentBookingStep === 5) continueBooking.classList.toggle("is-below-hour-target", percentage < 100);
+  }
+
+  function formatShiftDate(date) {
+    return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
+  function renderShiftCalendar() {
+    if (!shiftScheduleData) return;
+    bookingCalendarDays.replaceChildren();
+    const [year, month] = visibleShiftMonth || shiftScheduleData.eventStart.split("-").map(Number);
+    bookingCalendarMonth.textContent = new Date(year, month - 1, 1, 12).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+    const firstDay = new Date(year, month - 1, 1, 12).getDay();
+    const daysInMonth = new Date(year, month, 0, 12).getDate();
+    const eventStart = shiftScheduleData.eventStart;
+    const eventEnd = shiftScheduleData.eventEnd;
+
+    for (let cellIndex = 0; cellIndex < 42; cellIndex += 1) {
+      const day = cellIndex - firstDay + 1;
+      if (day < 1 || day > daysInMonth) {
+        const blank = document.createElement("span");
+        blank.setAttribute("aria-hidden", "true");
+        bookingCalendarDays.append(blank);
+        continue;
+      }
+
+      const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+      const dateButton = document.createElement("button");
+      dateButton.type = "button";
+      dateButton.className = "booking-calendar-day";
+      dateButton.textContent = String(day);
+      dateButton.setAttribute("aria-label", formatShiftDate(date));
+      dateButton.setAttribute("aria-pressed", String(date === activeShiftDate));
+      const isEventDate = date >= eventStart && date <= eventEnd;
+      dateButton.classList.add(isEventDate ? "is-event-date" : "is-outside-event");
+      if (date === activeShiftDate) dateButton.classList.add("is-current");
+      if (getSelectedShiftCount(date) > 0) dateButton.classList.add("has-selected-shifts");
+      dateButton.addEventListener("click", () => {
+        activeShiftDate = date;
+        renderShiftCalendar();
+        renderShiftOptions();
+      });
+      bookingCalendarDays.append(dateButton);
+    }
+  }
+
+  function renderShiftOptions() {
+    bookingShiftList.replaceChildren();
+    if (shiftScheduleLoadError || !shiftScheduleData) {
+      const message = document.createElement("p");
+      message.className = "booking-task-empty";
+      message.textContent = shiftScheduleLoadError
+        ? "Shift availability could not be loaded. Please refresh the page and try again."
+        : "Loading shift availability…";
+      bookingShiftList.append(message);
+      return;
+    }
+
+    bookingShiftDateHeading.textContent = `Shifts for ${new Date(`${activeShiftDate}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric" })}`;
+    if (activeShiftDate < shiftScheduleData.eventStart || activeShiftDate > shiftScheduleData.eventEnd) {
+      const message = document.createElement("p");
+      message.className = "booking-task-empty";
+      message.textContent = "No Shifts Available";
+      bookingShiftList.append(message);
+      return;
+    }
+    const selectedPerDay = getSelectedShiftCount(activeShiftDate);
+    const capacities = shiftScheduleData.dates[activeShiftDate] || {};
+
+    shiftScheduleData.shifts.forEach((shift) => {
+      const key = `${activeShiftDate}|${shift.id}`;
+      const selected = selectedShifts.has(key);
+      const capacity = Number(capacities[shift.id] || 0);
+      const isFull = capacity === 0;
+      const atDailyLimit = !selected && selectedPerDay >= shiftScheduleData.maxShiftsPerDay;
+      const option = document.createElement("button");
+      option.type = "button";
+      option.className = "booking-shift-option";
+      option.setAttribute("aria-pressed", String(selected));
+      option.disabled = isFull || atDailyLimit;
+      if (selected) option.classList.add("is-selected");
+      if (isFull) option.classList.add("is-full");
+
+      const name = document.createElement("strong");
+      name.textContent = shift.name;
+      const time = document.createElement("span");
+      time.className = "booking-shift-option__time";
+      time.textContent = `${shift.startTime} – ${shift.endTime} · ${shiftScheduleData.hoursPerShift} hours`;
+      option.append(name, time);
+      option.addEventListener("click", () => {
+        if (selectedShifts.has(key)) selectedShifts.delete(key);
+        else selectedShifts.add(key);
+        updateShiftSummary();
+        renderShiftCalendar();
+        renderShiftOptions();
+        bookingStatus.textContent = "";
+      });
+      bookingShiftList.append(option);
+    });
+  }
+
+  function initializeShiftSchedule() {
+    if (shiftScheduleLoadError || !shiftScheduleData) {
+      renderShiftOptions();
+      return;
+    }
+    if (!visibleShiftMonth) {
+      const [year, month] = shiftScheduleData.eventStart.split("-").map(Number);
+      visibleShiftMonth = [year, month];
+    }
+    if (!activeShiftDate) activeShiftDate = shiftScheduleData.eventStart;
+    renderShiftCalendar();
+    renderShiftOptions();
+    updateShiftSummary();
+  }
+
+  function changeShiftMonth(offset) {
+    if (!visibleShiftMonth) return;
+    const nextMonth = new Date(visibleShiftMonth[0], visibleShiftMonth[1] - 1 + offset, 1, 12);
+    const year = nextMonth.getFullYear();
+    const month = nextMonth.getMonth() + 1;
+    visibleShiftMonth = [year, month];
+    activeShiftDate = `${year}-${String(month).padStart(2, "0")}-01`;
+    renderShiftCalendar();
+    renderShiftOptions();
+  }
+
+  bookingCalendarPrevious.addEventListener("click", () => changeShiftMonth(-1));
+  bookingCalendarNext.addEventListener("click", () => changeShiftMonth(1));
+
   function setVenueListOpen(open, focusList = false) {
+    if (open) {
+      deploymentAreaOptions.hidden = true;
+      deploymentAreaTrigger.setAttribute("aria-expanded", "false");
+    }
     deploymentVenueOptions.hidden = !open;
     deploymentVenueTrigger.setAttribute("aria-expanded", String(open));
+    bookingModal.classList.toggle("has-open-deployment-list", !deploymentAreaOptions.hidden || !deploymentVenueOptions.hidden);
     if (open && focusList) deploymentVenueOptions.querySelector('[role="option"]')?.focus();
   }
 
   function setAreaListOpen(open, focusList = false) {
+    if (open) {
+      deploymentVenueOptions.hidden = true;
+      deploymentVenueTrigger.setAttribute("aria-expanded", "false");
+    }
     deploymentAreaOptions.hidden = !open;
     deploymentAreaTrigger.setAttribute("aria-expanded", String(open));
+    bookingModal.classList.toggle("has-open-deployment-list", !deploymentAreaOptions.hidden || !deploymentVenueOptions.hidden);
     if (open && focusList) deploymentAreaOptions.querySelector('[role="option"]')?.focus();
   }
 
@@ -414,7 +755,9 @@ if (bookingModal) {
     option.setAttribute("aria-selected", "false");
     option.tabIndex = -1;
     option.textContent = area.label;
+    option.dataset.areaId = area.id;
     option.addEventListener("click", () => {
+      if (option.getAttribute("aria-disabled") === "true") return;
       deploymentArea.value = area.id;
       deploymentAreaTriggerText.textContent = area.label;
       deploymentAreaOptions.querySelectorAll('[role="option"]').forEach((item) => {
@@ -475,6 +818,28 @@ if (bookingModal) {
       bookingStatus.textContent = "We could not load the deployment areas. Please refresh the page and try again.";
     });
 
+  fetch("data/booking-shifts.json")
+    .then((response) => {
+      if (!response.ok) throw new Error("Could not load shift availability.");
+      return response.json();
+    })
+    .then((schedule) => {
+      shiftScheduleData = schedule;
+      updateShiftSummary();
+      if (currentBookingStep === 5) {
+        continueBooking.disabled = false;
+        initializeShiftSchedule();
+      }
+    })
+    .catch(() => {
+      shiftScheduleLoadError = true;
+      if (currentBookingStep === 5) {
+        continueBooking.disabled = true;
+        renderShiftOptions();
+        bookingStatus.textContent = "We could not load shift availability. Please refresh the page and try again.";
+      }
+    });
+
   function updateVenueOptions(selectedArea) {
     deploymentVenue.value = "";
     deploymentVenueOptions.replaceChildren();
@@ -530,11 +895,43 @@ if (bookingModal) {
 
   signupButtons.forEach((button) => button.addEventListener("click", () => openBookingFlow(button)));
   bookingBack.addEventListener("click", () => {
-    setBookingStep(1);
+    if (currentBookingStep === 7) {
+      setBookingStep(6);
+      bookingStepSix.querySelector("h3").focus();
+    } else if (currentBookingStep === 6) {
+      setBookingStep(5);
+    } else if (currentBookingStep === 5) {
+      setBookingStep(4);
+    } else if (currentBookingStep === 4) {
+      selectedTaskCategory = secondaryTaskCategory;
+      setBookingStep(3);
+    } else if (currentBookingStep === 3) {
+      selectedTaskCategory = primaryTaskCategory;
+      setBookingStep(2);
+      const primaryArea = bookingAreas.find((area) => area.id === primaryDeploymentAreaId);
+      if (primaryArea) {
+        renderTaskCategories(primaryArea);
+        continueBooking.disabled = false;
+      }
+    } else if (currentBookingStep === 2) {
+      setBookingStep(1);
+      deploymentAreaOptions.querySelectorAll('[role="option"]').forEach((option) => {
+        option.removeAttribute("aria-disabled");
+        option.classList.remove("is-disabled");
+      });
+      deploymentArea.value = primaryDeploymentAreaId;
+      const primaryArea = bookingAreas.find((area) => area.id === primaryDeploymentAreaId);
+      if (primaryArea) {
+        deploymentAreaTriggerText.textContent = primaryArea.label;
+        updateVenueOptions(primaryArea);
+        deploymentVenue.value = primaryDeploymentVenueName;
+        setVenueTriggerLabel(primaryDeploymentVenueName);
+        continueBooking.disabled = false;
+      }
+    }
     bookingStatus.textContent = "";
   });
   document.querySelector("#closeBookingModal").addEventListener("click", closeBookingFlow);
-  document.querySelector("#closeBookingModalFooter").addEventListener("click", closeBookingFlow);
   bookingModal.addEventListener("click", (event) => {
     if (event.target === bookingModal) closeBookingFlow();
   });
@@ -542,23 +939,103 @@ if (bookingModal) {
     const selectedArea = bookingAreas.find((area) => area.id === deploymentArea.value);
     if (currentBookingStep === 1) {
       if (!selectedArea || !deploymentVenue.value) return;
+      primaryDeploymentAreaId = deploymentArea.value;
+      primaryDeploymentVenueName = deploymentVenue.value;
       selectedTaskCategory = null;
       renderTaskCategories(selectedArea);
       continueBooking.disabled = true;
       setBookingStep(2);
-      bookingStatus.textContent = "Choose a task category to review its volunteer roles and slot counts.";
+      bookingStatus.textContent = "Choose a task category to continue.";
       bookingCategoryGrid.querySelector("button")?.focus();
       return;
     }
-    if (currentBookingStep === 2 && selectedTaskCategory) {
-      bookingStatus.textContent = "Step 2 complete. The next registration step will be added later.";
+    if (currentBookingStep === 2) {
+      primaryTaskCategory = selectedTaskCategory;
+      deploymentArea.value = "";
+      deploymentAreaTriggerText.textContent = "Choose a deployment area";
+      deploymentAreaOptions.querySelectorAll('[role="option"]').forEach((option) => {
+        const isPrimary = option.dataset.areaId === primaryDeploymentAreaId;
+        option.setAttribute("aria-disabled", String(isPrimary));
+        option.classList.toggle("is-disabled", isPrimary);
+        option.setAttribute("aria-selected", "false");
+      });
+      deploymentVenue.value = "";
+      setVenueTriggerLabel("Choose a venue");
+      deploymentVenueOptions.replaceChildren();
+      bookingVenueField.hidden = true;
+      continueBooking.disabled = true;
+      setBookingStep(3);
+      bookingStatus.textContent = "Choose a secondary deployment area and venue. Your primary deployment area is unavailable.";
+      deploymentAreaTrigger.focus();
+      return;
     }
+    if (currentBookingStep === 3 && deploymentArea.value && deploymentVenue.value) {
+      if (secondaryDeploymentAreaId !== deploymentArea.value) secondaryTaskCategory = null;
+      secondaryDeploymentAreaId = deploymentArea.value;
+      secondaryDeploymentVenueName = deploymentVenue.value;
+      selectedTaskCategory = secondaryTaskCategory;
+      renderTaskCategories(selectedArea);
+      setBookingStep(4);
+      continueBooking.disabled = !selectedTaskCategory;
+      bookingStatus.textContent = "Choose a secondary task category to continue.";
+      bookingCategoryGrid.querySelector("button")?.focus();
+      return;
+    }
+    if (currentBookingStep === 4) {
+      secondaryTaskCategory = selectedTaskCategory;
+      setBookingStep(5);
+      bookingStatus.textContent = "Select preferred dates and shifts. You need at least 42 volunteer hours to continue.";
+      return;
+    }
+    if (currentBookingStep === 5) {
+      if (!shiftScheduleData || shiftScheduleLoadError) return;
+      const totalHours = selectedShifts.size * shiftScheduleData.hoursPerShift;
+      if (totalHours < shiftScheduleData.requiredHours) {
+        bookingStatus.textContent = `Please select a minimum of ${shiftScheduleData.requiredHours} volunteer service hours (${shiftScheduleData.requiredHours / shiftScheduleData.hoursPerShift} shifts) before proceeding to the next section.`;
+        return;
+      }
+      bookingStatus.textContent = "Your preferred shifts have been recorded for this booking session.";
+      setBookingStep(6);
+      bookingStepSix.querySelector("h3").focus();
+      return;
+    }
+    if (currentBookingStep === 6) {
+      if (!bookingVolunteerForm.reportValidity()) return;
+      renderBookingReview();
+      setBookingStep(7);
+      bookingStatus.textContent = "Review all your details before submitting your application.";
+      bookingStepSeven.querySelector("h3").focus();
+      return;
+    }
+    if (currentBookingStep === 7) {
+      bookingScheduleAcknowledgment.hidden = false;
+      bookingScheduleAcknowledgment.setAttribute("aria-hidden", "false");
+      bookingModalDialog.classList.add("is-acknowledgment-open");
+      bookingScheduleAcknowledgmentConfirm.focus();
+    }
+  });
+  bookingScheduleAcknowledgmentConfirm.addEventListener("click", () => {
+    bookingScheduleAcknowledgment.hidden = true;
+    bookingScheduleAcknowledgment.setAttribute("aria-hidden", "true");
+    bookingModalDialog.classList.remove("is-acknowledgment-open");
+    bookingStatus.textContent = "Your application details have been confirmed for this session.";
+    continueBooking.textContent = "Submitted";
+    continueBooking.disabled = true;
+    closeBookingFlow();
   });
   document.addEventListener("keydown", (event) => {
     if (!bookingModal.classList.contains("is-open")) return;
+    if (!bookingScheduleAcknowledgment.hidden) {
+      if (event.key === "Escape") event.preventDefault();
+      if (event.key === "Tab") {
+        event.preventDefault();
+        bookingScheduleAcknowledgmentConfirm.focus();
+      }
+      return;
+    }
     if (event.key === "Escape") closeBookingFlow();
     if (event.key === "Tab") {
-      const focusable = Array.from(bookingModal.querySelectorAll("button:not([disabled]), select:not([disabled])"))
+      const focusable = Array.from(bookingModal.querySelectorAll("button:not([disabled]), input:not([type=\"hidden\"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex=\"-1\"])"))
         .filter((element) => element.tabIndex >= 0 && !element.closest("[hidden]"));
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
