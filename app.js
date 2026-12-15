@@ -144,6 +144,9 @@ if (bookingModal) {
   const bookingVolunteerForm = document.querySelector("#bookingVolunteerForm");
   const bookingContactNumberInput = bookingVolunteerForm.elements.contactNumber;
   const bookingContactNumberError = document.querySelector("#bookingContactNumberError");
+  const bookingAgeInput = bookingVolunteerForm.elements.age;
+  const bookingAgeError = document.querySelector("#bookingAgeError");
+  const bookingVolunteerFormStatus = document.querySelector("#bookingVolunteerFormStatus");
   const bookingReviewSummary = document.querySelector("#bookingReviewSummary");
   const bookingCalendarDays = document.querySelector("#bookingCalendarDays");
   const bookingCalendarMonth = document.querySelector("#bookingCalendarMonth");
@@ -153,6 +156,13 @@ if (bookingModal) {
   const bookingShiftDateHeading = document.querySelector("#bookingShiftDateHeading");
   const bookingScheduleAcknowledgment = document.querySelector("#bookingScheduleAcknowledgment");
   const bookingScheduleAcknowledgmentConfirm = document.querySelector("#bookingScheduleAcknowledgmentConfirm");
+  const bookingDiscardConfirmation = document.querySelector("#bookingDiscardConfirmation");
+  const bookingKeepRegistration = document.querySelector("#bookingKeepRegistration");
+  const bookingConfirmDiscard = document.querySelector("#bookingConfirmDiscard");
+  const bookingUnconfirmConfirmation = document.querySelector("#bookingUnconfirmConfirmation");
+  const bookingKeepMemberConfirmed = document.querySelector("#bookingKeepMemberConfirmed");
+  const bookingReturnMemberToPending = document.querySelector("#bookingReturnMemberToPending");
+  const bookingCloseButton = document.querySelector("#closeBookingModal");
   const bookingModalDialog = bookingModal.querySelector(".booking-modal__dialog");
   const bookingStepper = document.querySelector("#bookingStepper");
   const bookingGroupStepOne = document.querySelector("#bookingGroupStepOne");
@@ -173,6 +183,8 @@ if (bookingModal) {
   const signupButtons = document.querySelectorAll(".event-card__signup");
   let bookingAreas = [];
   let bookingReturnFocus = null;
+  let discardConfirmationReturnFocus = null;
+  let unconfirmMember = null;
   let bookingDataLoadError = false;
   let currentBookingStep = 1;
   let activeBookingType = "self";
@@ -192,6 +204,8 @@ if (bookingModal) {
   let activeShiftDate = null;
   let visibleShiftMonth = null;
   const selectedShifts = new Set();
+  const minimumShiftSelections = 7;
+  const maximumShiftSelections = 10;
 
   const taskCategoryIcons = {
     megaphone: "M3 11 21 6v12L3 14v-3Zm4 4 2 6h4l-3-5.5M21 10v4",
@@ -218,6 +232,12 @@ if (bookingModal) {
       error.hidden = !invalidName;
     });
 
+    const ageValue = bookingAgeInput.value.trim();
+    const ageNumber = Number(ageValue);
+    const invalidAge = ageValue.length > 0 && (!Number.isInteger(ageNumber) || ageNumber < 16 || ageNumber > 80);
+    bookingAgeInput.setCustomValidity(invalidAge ? "Age must be between 16 and 80." : "");
+    bookingAgeError.hidden = !invalidAge;
+
     const phonePattern = /^[0-9+()\s-]*$/;
     [
       [bookingContactNumberInput, bookingContactNumberError],
@@ -231,7 +251,24 @@ if (bookingModal) {
     });
 
     const complete = bookingVolunteerForm.checkValidity();
-    if (currentBookingStep === 6) continueBooking.disabled = !complete;
+    if (currentBookingStep === 6) {
+      continueBooking.disabled = !complete;
+      const missing = [];
+      const invalid = [];
+      Array.from(bookingVolunteerForm.elements).filter((control) => control.required).forEach((control) => {
+        const label = control.closest("label")?.childNodes[0]?.textContent.trim() || control.name;
+        if (!String(control.value).trim()) missing.push(label);
+        else if (!control.validity.valid) invalid.push(label);
+      });
+      if (missing.length || invalid.length) {
+        const reasons = [];
+        if (missing.length) reasons.push(`Complete: ${missing.join(", ")}`);
+        if (invalid.length) reasons.push(`Fix: ${invalid.join(", ")}`);
+        bookingVolunteerFormStatus.textContent = `You can continue after the volunteer information is valid. ${reasons.join(". ")}.`;
+      } else {
+        bookingVolunteerFormStatus.textContent = "";
+      }
+    }
     return complete;
   }
 
@@ -437,6 +474,15 @@ if (bookingModal) {
     return field;
   }
 
+  function formatGroupShiftDate(date) {
+    return new Date(`${date}T12:00:00`).toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    });
+  }
+
   function renderGroupMemberEditor(card, member) {
     card.classList.add("is-editing");
     const form = document.createElement("form");
@@ -510,7 +556,7 @@ if (bookingModal) {
     const legend = document.createElement("legend");
     legend.textContent = "Shift / Schedules";
     const hint = document.createElement("p");
-    hint.textContent = "Select 7–10 shifts (42–60 hours), with no more than 2 shifts per day.";
+    hint.setAttribute("aria-live", "polite");
     const scheduleGrid = document.createElement("div");
     scheduleGrid.className = "booking-group-editor__schedule-grid";
     const selectedShifts = new Set(member.schedule.map((selection) => `${selection.date}|${selection.shift}`));
@@ -518,7 +564,7 @@ if (bookingModal) {
       const dateRow = document.createElement("div");
       dateRow.className = "booking-group-editor__date";
       const dateLabel = document.createElement("strong");
-      dateLabel.textContent = date;
+      dateLabel.textContent = formatGroupShiftDate(date);
       dateRow.append(dateLabel);
       shifts.forEach((shift) => {
         const label = document.createElement("label");
@@ -532,9 +578,18 @@ if (bookingModal) {
         shiftName.textContent = shift;
         label.append(checkbox, shiftName);
         dateRow.append(label);
+        checkbox.addEventListener("change", updateScheduleCheckboxLimit);
       });
       scheduleGrid.append(dateRow);
     });
+    function updateScheduleCheckboxLimit() {
+      const selectedCount = form.querySelectorAll('input[name="memberShift"]:checked').length;
+      hint.textContent = `${selectedCount} of ${maximumShiftSelections} shifts selected. Choose ${minimumShiftSelections}–${maximumShiftSelections} shifts (42–60 hours), with no more than 2 shifts per day.`;
+      form.querySelectorAll('input[name="memberShift"]').forEach((checkbox) => {
+        checkbox.disabled = !checkbox.checked && selectedCount >= maximumShiftSelections;
+      });
+    }
+    updateScheduleCheckboxLimit();
     scheduleFieldset.append(legend, hint, scheduleGrid);
     const error = document.createElement("p");
     error.className = "booking-group-editor__error";
@@ -640,7 +695,7 @@ if (bookingModal) {
         const scheduleList = document.createElement("dd");
         member.schedule.forEach(({ date, shift }) => {
           const line = document.createElement("span");
-          line.textContent = `${date} — ${shift}`;
+          line.textContent = `${formatGroupShiftDate(date)} — ${shift}`;
           scheduleList.append(line);
         });
         const total = document.createElement("strong");
@@ -653,12 +708,16 @@ if (bookingModal) {
         actions.className = "booking-group-member__actions";
         const confirmButton = document.createElement("button");
         confirmButton.type = "button";
-        confirmButton.className = "button booking-group-member__confirm";
-        confirmButton.textContent = member.confirmed ? "Confirmed" : "Confirm";
-        confirmButton.disabled = member.confirmed;
+        confirmButton.className = `button ${member.confirmed ? "booking-group-member__secondary" : "booking-group-member__confirm"}`;
+        confirmButton.textContent = member.confirmed ? "Undo confirmation" : "Confirm";
+        confirmButton.dataset.memberId = member.id;
         confirmButton.addEventListener("click", () => {
-          member.confirmed = true;
-          renderGroupReview();
+          if (member.confirmed) {
+            showUnconfirmConfirmation(member);
+          } else {
+            member.confirmed = true;
+            renderGroupReview();
+          }
         });
         const editButton = document.createElement("button");
         editButton.type = "button";
@@ -745,6 +804,53 @@ if (bookingModal) {
     if (bookingReturnFocus) bookingReturnFocus.focus();
   }
 
+  function showDiscardConfirmation() {
+    if (!bookingDiscardConfirmation.hidden || !bookingScheduleAcknowledgment.hidden) return;
+    discardConfirmationReturnFocus = document.activeElement;
+    bookingDiscardConfirmation.hidden = false;
+    bookingDiscardConfirmation.setAttribute("aria-hidden", "false");
+    bookingModalDialog.classList.add("is-acknowledgment-open");
+    bookingKeepRegistration.focus();
+  }
+
+  function hideDiscardConfirmation(discard) {
+    bookingDiscardConfirmation.hidden = true;
+    bookingDiscardConfirmation.setAttribute("aria-hidden", "true");
+    bookingModalDialog.classList.remove("is-acknowledgment-open");
+    if (discard) {
+      closeBookingFlow();
+    } else if (discardConfirmationReturnFocus?.isConnected) {
+      discardConfirmationReturnFocus.focus();
+    }
+    discardConfirmationReturnFocus = null;
+  }
+
+  function showUnconfirmConfirmation(member) {
+    unconfirmMember = member;
+    document.querySelector("#bookingUnconfirmText").textContent = `Move ${member.firstName} ${member.lastName} back to pending confirmation? They will need to be confirmed again before you can continue.`;
+    bookingUnconfirmConfirmation.hidden = false;
+    bookingUnconfirmConfirmation.setAttribute("aria-hidden", "false");
+    bookingModalDialog.classList.add("is-acknowledgment-open");
+    bookingKeepMemberConfirmed.focus();
+  }
+
+  function hideUnconfirmConfirmation(returnToPending) {
+    const member = unconfirmMember;
+    bookingUnconfirmConfirmation.hidden = true;
+    bookingUnconfirmConfirmation.setAttribute("aria-hidden", "true");
+    bookingModalDialog.classList.remove("is-acknowledgment-open");
+    unconfirmMember = null;
+    if (returnToPending && member) {
+      member.confirmed = false;
+      renderGroupReview();
+    }
+    if (member) {
+      const button = Array.from(bookingGroupMembers.querySelectorAll("[data-member-id]"))
+        .find((candidate) => candidate.dataset.memberId === member.id);
+      button?.focus();
+    }
+  }
+
   function resetBookingStep() {
     bookingGroupName.value = "";
     bookingGroupWorkbook.value = "";
@@ -771,6 +877,11 @@ if (bookingModal) {
     bookingReviewSummary.replaceChildren();
     bookingScheduleAcknowledgment.hidden = true;
     bookingScheduleAcknowledgment.setAttribute("aria-hidden", "true");
+    bookingDiscardConfirmation.hidden = true;
+    bookingDiscardConfirmation.setAttribute("aria-hidden", "true");
+    bookingUnconfirmConfirmation.hidden = true;
+    bookingUnconfirmConfirmation.setAttribute("aria-hidden", "true");
+    unconfirmMember = null;
     bookingModalDialog.classList.remove("is-acknowledgment-open");
     updateShiftSummary();
     document.querySelector("#bookingDeploymentHeading").textContent = "Primary Deployment Area and Venue";
@@ -1132,11 +1243,12 @@ if (bookingModal) {
       const capacity = Number(capacities[shift.id] || 0);
       const isFull = capacity === 0;
       const atDailyLimit = !selected && selectedPerDay >= shiftScheduleData.maxShiftsPerDay;
+      const atBookingLimit = !selected && selectedShifts.size >= maximumShiftSelections;
       const option = document.createElement("button");
       option.type = "button";
       option.className = "booking-shift-option";
       option.setAttribute("aria-pressed", String(selected));
-      option.disabled = isFull || atDailyLimit;
+      option.disabled = isFull || atDailyLimit || atBookingLimit;
       if (selected) option.classList.add("is-selected");
       if (isFull) option.classList.add("is-full");
 
@@ -1148,7 +1260,11 @@ if (bookingModal) {
       option.append(name, time);
       option.addEventListener("click", () => {
         if (selectedShifts.has(key)) selectedShifts.delete(key);
-        else selectedShifts.add(key);
+        else if (selectedShifts.size < maximumShiftSelections) selectedShifts.add(key);
+        else {
+          bookingStatus.textContent = `You can select a maximum of ${maximumShiftSelections} shifts.`;
+          return;
+        }
         updateShiftSummary();
         renderShiftCalendar();
         renderShiftOptions();
@@ -1496,10 +1612,14 @@ if (bookingModal) {
     }
     bookingStatus.textContent = "";
   });
-  document.querySelector("#closeBookingModal").addEventListener("click", closeBookingFlow);
+  bookingCloseButton.addEventListener("click", showDiscardConfirmation);
   bookingModal.addEventListener("click", (event) => {
-    if (event.target === bookingModal) closeBookingFlow();
+    if (event.target === bookingModal) showDiscardConfirmation();
   });
+  bookingKeepRegistration.addEventListener("click", () => hideDiscardConfirmation(false));
+  bookingConfirmDiscard.addEventListener("click", () => hideDiscardConfirmation(true));
+  bookingKeepMemberConfirmed.addEventListener("click", () => hideUnconfirmConfirmation(false));
+  bookingReturnMemberToPending.addEventListener("click", () => hideUnconfirmConfirmation(true));
   continueBooking.addEventListener("click", () => {
     if (activeBookingType === "group") {
       if (currentBookingStep === 1) {
@@ -1579,12 +1699,13 @@ if (bookingModal) {
     if (currentBookingStep === 5) {
       if (!shiftScheduleData || shiftScheduleLoadError) return;
       const totalHours = selectedShifts.size * shiftScheduleData.hoursPerShift;
-      if (totalHours < shiftScheduleData.requiredHours) {
-        bookingStatus.textContent = `Please select a minimum of ${shiftScheduleData.requiredHours} volunteer service hours (${shiftScheduleData.requiredHours / shiftScheduleData.hoursPerShift} shifts) before proceeding to the next section.`;
+      if (selectedShifts.size < minimumShiftSelections || selectedShifts.size > maximumShiftSelections || totalHours < shiftScheduleData.requiredHours) {
+        bookingStatus.textContent = `Please select between ${minimumShiftSelections} and ${maximumShiftSelections} shifts (${minimumShiftSelections * shiftScheduleData.hoursPerShift}–${maximumShiftSelections * shiftScheduleData.hoursPerShift} hours) before proceeding.`;
         return;
       }
       bookingStatus.textContent = "Your preferred shifts have been recorded for this booking session.";
       setBookingStep(6);
+      updateVolunteerFormValidity();
       bookingStepSix.querySelector("h3").focus();
       return;
     }
@@ -1616,6 +1737,32 @@ if (bookingModal) {
   });
   document.addEventListener("keydown", (event) => {
     if (!bookingModal.classList.contains("is-open")) return;
+    if (!bookingUnconfirmConfirmation.hidden) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hideUnconfirmConfirmation(false);
+      }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        if (event.shiftKey && document.activeElement === bookingKeepMemberConfirmed) bookingReturnMemberToPending.focus();
+        else if (!event.shiftKey && document.activeElement === bookingReturnMemberToPending) bookingKeepMemberConfirmed.focus();
+        else if (document.activeElement !== bookingKeepMemberConfirmed && document.activeElement !== bookingReturnMemberToPending) bookingKeepMemberConfirmed.focus();
+      }
+      return;
+    }
+    if (!bookingDiscardConfirmation.hidden) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        hideDiscardConfirmation(false);
+      }
+      if (event.key === "Tab") {
+        event.preventDefault();
+        if (event.shiftKey && document.activeElement === bookingKeepRegistration) bookingConfirmDiscard.focus();
+        else if (!event.shiftKey && document.activeElement === bookingConfirmDiscard) bookingKeepRegistration.focus();
+        else if (document.activeElement !== bookingKeepRegistration && document.activeElement !== bookingConfirmDiscard) bookingKeepRegistration.focus();
+      }
+      return;
+    }
     if (!bookingScheduleAcknowledgment.hidden) {
       if (event.key === "Escape") event.preventDefault();
       if (event.key === "Tab") {
@@ -1624,7 +1771,10 @@ if (bookingModal) {
       }
       return;
     }
-    if (event.key === "Escape") closeBookingFlow();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      showDiscardConfirmation();
+    }
     if (event.key === "Tab") {
       const focusable = Array.from(bookingModal.querySelectorAll("button:not([disabled]), input:not([type=\"hidden\"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex=\"-1\"])"))
         .filter((element) => element.tabIndex >= 0 && !element.closest("[hidden]"));

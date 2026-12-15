@@ -352,7 +352,7 @@
                 <strong id="bookingShiftPercentage">0%</strong>
               </div>
             </div>
-            <p class="booking-shift-note">Select at least 7 shifts (42 hours) and up to 2 per day.</p>
+            <p class="booking-shift-note">Select 7–10 shifts (42–60 hours) and up to 2 per day.</p>
             <div class="booking-shift-layout">
               <section class="booking-shift-calendar" aria-label="Event calendar">
                 <div class="booking-shift-calendar__header">
@@ -383,7 +383,7 @@
                 <label class="booking-volunteer-info__field">First Name<input name="firstName" type="text" autocomplete="given-name" aria-describedby="bookingFirstNameError" required><small class="booking-volunteer-info__error" id="bookingFirstNameError" aria-live="polite" hidden>Use letters only. Spaces, hyphens, apostrophes, and periods are allowed.</small></label>
                 <label class="booking-volunteer-info__field">Last Name<input name="lastName" type="text" autocomplete="family-name" aria-describedby="bookingLastNameError" required><small class="booking-volunteer-info__error" id="bookingLastNameError" aria-live="polite" hidden>Use letters only. Spaces, hyphens, apostrophes, and periods are allowed.</small></label>
                 <label class="booking-volunteer-info__field">Nickname<input name="nickname" type="text" autocomplete="nickname" required></label>
-                <label class="booking-volunteer-info__field">Age<input name="age" type="number" min="1" max="120" inputmode="numeric" required></label>
+                <label class="booking-volunteer-info__field">Age<input name="age" type="number" min="16" max="80" step="1" inputmode="numeric" aria-describedby="bookingAgeError" required><small class="booking-volunteer-info__error" id="bookingAgeError" aria-live="polite" hidden>Age must be between 16 and 80.</small></label>
                 </div>
               </section>
               <section class="booking-volunteer-info__group" aria-labelledby="bookingContactInfoHeading">
@@ -409,6 +409,7 @@
                 </div>
               </section>
             </form>
+            <p class="booking-volunteer-info__form-status" id="bookingVolunteerFormStatus" role="status" aria-live="polite"></p>
           </section>
           <section class="booking-step-panel booking-review" id="bookingStepSeven" aria-labelledby="bookingStepSevenHeading" hidden>
             <h3 class="booking-deployment-heading" id="bookingStepSevenHeading" tabindex="-1">Review and Submit</h3>
@@ -425,6 +426,28 @@
               <h3 id="bookingScheduleAcknowledgmentTitle">Please note</h3>
               <p id="bookingScheduleAcknowledgmentText">Please be advised that all selections and preferences indicated in this application are subject to the assessment and final approval of the Palarong Pambansa 2027 Organizing Committee, which shall determine the final volunteer assignments based on operational requirements and event needs.</p>
               <button class="button button--orange" id="bookingScheduleAcknowledgmentConfirm" type="button">I Understand</button>
+            </section>
+          </div>
+          <div class="booking-acknowledgment booking-discard-confirmation" id="bookingDiscardConfirmation" aria-hidden="true" hidden>
+            <section class="booking-acknowledgment__dialog booking-discard-confirmation__dialog" role="alertdialog" aria-modal="true" aria-labelledby="bookingDiscardTitle" aria-describedby="bookingDiscardText">
+              <span class="booking-discard-confirmation__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 21 19H3L12 3Z"></path><path d="M12 9v4m0 3h.01"></path></svg></span>
+              <h3 id="bookingDiscardTitle">Discard registration?</h3>
+              <p id="bookingDiscardText">Are you sure you want to discard your registration process? Your current selections and information will be lost.</p>
+              <div class="booking-discard-confirmation__actions">
+                <button class="button booking-discard-confirmation__discard" id="bookingConfirmDiscard" type="button">Discard Registration</button>
+                <button class="button booking-group-member__secondary" id="bookingKeepRegistration" type="button">Continue Registration</button>
+              </div>
+            </section>
+          </div>
+          <div class="booking-acknowledgment booking-discard-confirmation" id="bookingUnconfirmConfirmation" aria-hidden="true" hidden>
+            <section class="booking-acknowledgment__dialog booking-discard-confirmation__dialog" role="alertdialog" aria-modal="true" aria-labelledby="bookingUnconfirmTitle" aria-describedby="bookingUnconfirmText">
+              <span class="booking-discard-confirmation__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 21 19H3L12 3Z"></path><path d="M12 9v4m0 3h.01"></path></svg></span>
+              <h3 id="bookingUnconfirmTitle">Return member to pending?</h3>
+              <p id="bookingUnconfirmText">This member will need to be confirmed again before you can continue.</p>
+              <div class="booking-discard-confirmation__actions">
+                <button class="button booking-discard-confirmation__discard" id="bookingReturnMemberToPending" type="button">Return to Pending</button>
+                <button class="button booking-group-member__secondary" id="bookingKeepMemberConfirmed" type="button">Keep Confirmed</button>
+              </div>
             </section>
           </div>
         </section>
