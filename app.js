@@ -122,6 +122,26 @@ programTabs.forEach((tab) => {
 const bookingModal = document.querySelector("#bookingModal");
 
 if (bookingModal) {
+  const registrationToast = document.querySelector("#registrationToast");
+  const registrationToastMessage = document.querySelector("#registrationToastMessage");
+  const registrationToastClose = document.querySelector("#registrationToastClose");
+  let registrationToastTimer = null;
+
+  function dismissRegistrationToast() {
+    window.clearTimeout(registrationToastTimer);
+    registrationToast.classList.remove("is-visible");
+    window.setTimeout(() => { registrationToast.hidden = true; }, 220);
+  }
+
+  function showRegistrationToast(message) {
+    window.clearTimeout(registrationToastTimer);
+    registrationToastMessage.textContent = message;
+    registrationToast.hidden = false;
+    requestAnimationFrame(() => registrationToast.classList.add("is-visible"));
+    registrationToastTimer = window.setTimeout(dismissRegistrationToast, 9000);
+  }
+
+  registrationToastClose.addEventListener("click", dismissRegistrationToast);
   const bookingDialog = bookingModal.querySelector(".booking-modal__dialog");
   const bookingTypeLabel = document.querySelector("#bookingTypeLabel");
   const bookingOpportunity = document.querySelector("#bookingOpportunity");
@@ -1734,6 +1754,9 @@ if (bookingModal) {
     continueBooking.textContent = "Submitted";
     continueBooking.disabled = true;
     closeBookingFlow();
+    showRegistrationToast(activeBookingType === "group"
+      ? "Your group roster is confirmed and received."
+      : "Your volunteer application is confirmed and received.");
   });
   document.addEventListener("keydown", (event) => {
     if (!bookingModal.classList.contains("is-open")) return;
