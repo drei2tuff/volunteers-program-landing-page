@@ -1,1 +1,9 @@
 node_modules/
+tailwind.generated.css
+.kilo/
+.env
+.env.local
+.env.*.local
+*.log
+.DS_Store
+Thumbs.db
