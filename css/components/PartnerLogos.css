@@ -1,0 +1,135 @@
+.partners__inner {
+position: relative;
+  z-index: 1;
+}
+
+.partners {
+position: relative;
+  overflow: hidden;
+  background: linear-gradient(105deg, #c4e6ed, #ffffff 10%, #fff);
+}
+
+.partners__watermark {
+position: absolute;
+  z-index: 0;
+  top: 50%;
+  right: -82px;
+  width: min(29vw, 360px);
+  transform: translateY(-50%);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.partners__inner {
+display: grid;
+  grid-template-columns: 1.1fr minmax(280px, .9fr);
+  align-items: center;
+  gap: 80px;
+}
+
+.partners__copy h2 {
+margin: 0 0 15px;
+  color: #0058cc;
+  font-size: clamp(32px, 3.3vw, 48px);
+  line-height: 1.1;
+}
+
+.partners__copy p {
+margin: 0;
+  color: #243248;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.partner-grid {
+display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  height: calc(var(--partner-cell-height, 96px) * 2);
+  /* border: 1px solid rgba(0, 37, 86, .14);
+  border-radius: 14px; */
+  /* background: rgba(255, 255, 255, .58); */
+  overflow: hidden;
+}
+
+.partner-cell {
+display: grid;
+  min-width: 0;
+  place-items: center;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.partner-cell__logo {
+grid-area: 1 / 1;
+  display: block;
+  width: min(100%, 136px);
+  height: 62px;
+  object-fit: contain;
+}
+
+.partner-cell__logo--next {
+opacity: 0;
+  visibility: hidden;
+}
+
+.partner-grid.is-rotating .partner-cell__logo {
+will-change: transform, opacity;
+}
+
+@media (max-height: 900px) {
+.partners__watermark {
+opacity: .85;
+}
+}
+
+@media (max-height: 760px) {
+.partners__watermark {
+opacity: .70;
+}
+}
+
+@media (max-height: 650px) {
+.partners__watermark {
+opacity: .55;
+}
+}
+
+@media (max-height: 550px) {
+.partners__watermark {
+opacity: .40;
+}
+}
+
+@media (max-width: 1000px) {
+.partners__inner {
+gap: 32px;
+}
+}
+
+@media (max-width: 700px) {
+.partners__inner {
+grid-template-columns: 1fr;
+    gap: 28px;
+}
+
+.partner-grid {
+--partner-cell-height: 78px;
+}
+
+.partners__watermark {
+display: none;
+}
+
+.partners__copy {
+text-align: center;
+}
+
+.partner-cell {
+padding: 8px;
+}
+
+.partner-cell__logo {
+height: 48px;
+}
+}
