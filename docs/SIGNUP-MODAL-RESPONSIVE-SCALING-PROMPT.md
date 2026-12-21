@@ -1,18 +1,18 @@
-# Prompt: Enforce Complete Scaling & Responsive Behavior for the Sign-Up Modal (Self, Group & Sub-Modals)
+# Prompt: Build Complete Responsive Scaling for a Multi-Step Sign-Up Modal
 
-Act as a senior frontend engineer. Audit and fix the scaling and responsive behavior of the Volunteer Sign-Up Modal (`#bookingModal` / `.booking-modal`) across **all** screen widths (from `320px` mobile up to desktop), covering:
+Act as a senior frontend engineer. Implement and verify complete responsive scaling for a multi-step sign-up experience across **all** screen widths, from `320px` mobile through desktop. The experience has an individual registration flow, a group registration flow, validation states, and confirmation dialogs. Cover:
 1. The **Modal Shell, Header, Stepper, and Footer Actions**
 2. Every step of the **Self Sign-Up Flow** (Steps 1–7)
 3. Every step of the **Group Sign-Up Flow** (Steps 1–3, including the inline member editor)
 4. All **Validation States and Sub-Modals** (Confirmation / "Please note", Discard Registration, and Return Member to Pending)
 
-Target files: `index.html`, `styles.css`, and `app.js`. Do not let text, labels, buttons, grids, or tables overflow, clip, or collapse at any viewport width.
+Treat the class names and IDs below as descriptive reference hooks. Map each one to the equivalent element in the project being updated; do not assume these exact names exist. Preserve the existing behavior and content while adapting layout and sizing. Do not let text, labels, controls, grids, or tables overflow, clip, or collapse at any viewport width. Horizontal scrolling is appropriate only for intentionally wide content such as a step indicator or data table, and it must stay contained within that component.
 
 ---
 
 ## 1. Breakpoint & Fluid Scaling Triggers
 
-Every responsive change in the modal is driven by these exact viewport triggers and fluid CSS functions:
+Use the following breakpoint triggers and fluid sizing behavior as the responsive contract:
 
 | Trigger / Range | Scope & Behavior |
 |---|---|
@@ -28,7 +28,7 @@ Every responsive change in the modal is driven by these exact viewport triggers 
 
 ## 2. Modal Shell, Chrome, Stepper & Footer Actions
 
-Apply and verify these exact rules on `#bookingModal`:
+Apply and verify these rules on the main sign-up dialog:
 - **Backdrop (`.event-modal`)**: `position: fixed; inset: 0; padding: 20px; display: flex; align-items: center; justify-content: center;`.
 - **Dialog (`.event-modal__dialog.booking-modal__dialog`)**:
   - `width: min(100%, 680px); max-width: 680px;`
