@@ -2958,3 +2958,199 @@ window.addEventListener("resize", () => {
   gsap.set(impactTrack, { x: getImpactOffset(impactIndex) });
   ScrollTrigger.refresh();
 });
+
+const programsFlowmotion = document.querySelector(".programs-flowmotion__stage");
+
+if (programsFlowmotion) {
+  const flowList = programsFlowmotion.querySelector(".programs-flowmotion__list");
+  const flowStatus = programsFlowmotion.querySelector(".programs-flowmotion__status");
+  const flowDelay = 4500;
+  const flowMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let flowTimer = null;
+  let flowHovered = false;
+  let flowFocused = false;
+
+  function syncFlowmotionState(announce = false) {
+    const items = Array.from(flowList.querySelectorAll(".programs-flowmotion__item"));
+
+    items.forEach((item, index) => {
+      const visual = item.querySelector(".programs-flowmotion__visual");
+      const isActive = index === 1;
+      const isPreview = index >= 2;
+
+      if (visual) {
+        visual.classList.toggle("is-active", isActive);
+      }
+
+      if (isPreview) {
+        item.setAttribute("role", "button");
+        item.setAttribute("tabindex", "0");
+        item.removeAttribute("aria-hidden");
+      } else {
+        item.removeAttribute("role");
+        item.setAttribute("tabindex", "-1");
+        item.setAttribute("aria-hidden", isActive ? "false" : "true");
+      }
+    });
+
+    if (announce && flowStatus && items[1]) {
+      const title = items[1].querySelector(".programs-flowmotion__title");
+      if (title) {
+        flowStatus.textContent = `Showing ${title.textContent.trim()}`;
+      }
+    }
+  }
+
+  function stopFlowmotionAutoplay() {
+    window.clearTimeout(flowTimer);
+    flowTimer = null;
+  }
+
+  function scheduleFlowmotionAutoplay() {
+    stopFlowmotionAutoplay();
+    if (flowHovered || flowFocused || document.hidden || flowMotionQuery.matches) return;
+
+    flowTimer = window.setTimeout(() => {
+      advanceFlowmotion(1, false);
+    }, flowDelay);
+  }
+
+  function advanceFlowmotion(steps = 1, announce = true) {
+    const items = Array.from(flowList.querySelectorAll(".programs-flowmotion__item"));
+    if (items.length < 2) return;
+
+    const count = ((steps % items.length) + items.length) % items.length;
+    const movedItems = [];
+    for (let i = 0; i < count; i += 1) {
+      const first = flowList.firstElementChild;
+      first.classList.add("is-entering-queue");
+      flowList.appendChild(first);
+      movedItems.push(first);
+    }
+
+    // Force layout at the new queue position before fading the recycled card back in.
+    void flowList.offsetWidth;
+    window.requestAnimationFrame(() => {
+      movedItems.forEach((item) => item.classList.remove("is-entering-queue"));
+    });
+
+    syncFlowmotionState(announce);
+    scheduleFlowmotionAutoplay();
+  }
+
+  flowList.addEventListener("click", (event) => {
+    const clickedItem = event.target.closest(".programs-flowmotion__item");
+    if (!clickedItem) return;
+
+    const items = Array.from(flowList.querySelectorAll(".programs-flowmotion__item"));
+    const index = items.indexOf(clickedItem);
+    if (index >= 2) {
+      advanceFlowmotion(index - 1, true);
+    }
+  });
+
+  flowList.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const focusedItem = event.target.closest(".programs-flowmotion__item");
+    if (!focusedItem) return;
+
+    const items = Array.from(flowList.querySelectorAll(".programs-flowmotion__item"));
+    const index = items.indexOf(focusedItem);
+    if (index >= 2) {
+      event.preventDefault();
+      advanceFlowmotion(index - 1, true);
+    }
+  });
+
+  programsFlowmotion.addEventListener("mouseenter", () => {
+    flowHovered = true;
+    stopFlowmotionAutoplay();
+  });
+
+  programsFlowmotion.addEventListener("mouseleave", () => {
+    flowHovered = false;
+    scheduleFlowmotionAutoplay();
+  });
+
+  programsFlowmotion.addEventListener("focusin", () => {
+    flowFocused = true;
+    stopFlowmotionAutoplay();
+  });
+
+  programsFlowmotion.addEventListener("focusout", (event) => {
+    if (!programsFlowmotion.contains(event.relatedTarget)) {
+      flowFocused = false;
+      scheduleFlowmotionAutoplay();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopFlowmotionAutoplay();
+    } else {
+      scheduleFlowmotionAutoplay();
+    }
+  });
+
+  if (typeof flowMotionQuery.addEventListener === "function") {
+    flowMotionQuery.addEventListener("change", () => {
+      if (flowMotionQuery.matches) stopFlowmotionAutoplay();
+      else scheduleFlowmotionAutoplay();
+    });
+  }
+
+  syncFlowmotionState(false);
+  scheduleFlowmotionAutoplay();
+
+  const flowSection = programsFlowmotion.closest(".programs-flowmotion");
+  const flowWarmGlow = flowSection?.querySelector(".programs-flowmotion__glow--warm");
+  const flowCoolGlow = flowSection?.querySelector(".programs-flowmotion__glow--cool");
+
+  if (flowSection && !flowMotionQuery.matches && typeof gsap !== "undefined" && typeof ScrollTrigger !== "undefined") {
+    gsap.fromTo(
+      programsFlowmotion,
+      { autoAlpha: 0, y: 36 },
+      {
+        autoAlpha: 1,
+        y: 0,
+        duration: .75,
+        ease: "power3.out",
+        clearProps: "transform,opacity,visibility",
+        scrollTrigger: {
+          trigger: flowSection,
+          start: "top 78%",
+          once: true,
+        },
+        onComplete: () => {
+          scheduleFlowmotionAutoplay();
+        },
+      },
+    );
+
+    if (flowWarmGlow) {
+      gsap.to(flowWarmGlow, {
+        y: 44,
+        ease: "none",
+        scrollTrigger: {
+          trigger: flowSection,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }
+
+    if (flowCoolGlow) {
+      gsap.to(flowCoolGlow, {
+        y: -44,
+        ease: "none",
+        scrollTrigger: {
+          trigger: flowSection,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    }
+  }
+}
